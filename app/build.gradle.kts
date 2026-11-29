@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp) // KSP generates Room's database code at build time
+    alias(libs.plugins.secrets.gradle)
 }
 
 android {
@@ -70,4 +71,12 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Location and maps (from the Week 11 Location lab)
+    implementation(libs.play.services.location)
+    implementation(libs.maps.compose)
+}
+
+secrets {
+    // local.properties holds MAPS_API_KEY=your_key (never commit it)
+    defaultPropertiesFileName = "local.properties"
 }
