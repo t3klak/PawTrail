@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">PawTrail</string>
+
+    <!-- Screen titles -->
+    <string name="title_walks">Walks</string>
+    <string name="title_my_dogs">My Dogs</string>
+    <string name="title_live_walk">Live Walk</string>
+    <string name="title_save_walk">Save Walk</string>
+    <string name="title_walk_details">Walk Details</string>
+
+    <!-- Buttons -->
+    <string name="start_walk">Start walk</string>
+    <string name="finish">Finish</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+
+    <!-- Temp -->
+    <string name="sample_walk">Open sample walk</string>
+    <string name="wip">wip</string>
 </resources>

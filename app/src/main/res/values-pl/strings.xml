@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">PawTrail</string>
+
+    <!-- Tytuły ekranów -->
+    <string name="title_walks">Spacery</string>
+    <string name="title_my_dogs">Moje psy</string>
+    <string name="title_live_walk">Spacer na żywo</string>
+    <string name="title_save_walk">Zapisz spacer</string>
+    <string name="title_walk_details">Szczegóły spaceru</string>
+
+    <!-- Przyciski -->
+    <string name="start_walk">Rozpocznij spacer</string>
+    <string name="finish">Zakończ</string>
+    <string name="save">Zapisz</string>
+    <string name="edit">Edytuj</string>
+    <string name="back">Wstecz</string>
+
+    <!-- Tymczasowe -->
+    <string name="sample_walk">Otwórz przykładowy spacer</string>
+    <string name="wip">Wkrótce</string>
+</resources>
