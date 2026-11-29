@@ -1,5 +1,4 @@
-// Reference: GenAI see prompt 2 in report
-package com.example.pawtrail.ui
+package com.example.pawtrail.model
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -45,13 +44,14 @@ class DogsViewModel(private val dogDao: DogDao) : ViewModel() {
         }
     }
 
+    // Tells Android how to create this ViewModel with the DAO it needs
     companion object {
-        fun Factory(dogDao: DogDao): ViewModelProvider.Factory =
+        fun factory(dogDao: DogDao): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    require(modelClass.isAssignableFrom(DogsViewModel::class.java))
                     return DogsViewModel(dogDao) as T
                 }
             }
     }
-}

@@ -27,7 +27,7 @@ import androidx.navigation.navArgument
 import com.example.pawtrail.R
 import com.example.pawtrail.model.HomeViewModel
 import com.example.pawtrail.ui.DogsScreen
-import com.example.pawtrail.ui.DogsViewModel
+import com.example.pawtrail.model.DogsViewModel
 import com.example.pawtrail.ui.HomeScreen
 import com.example.pawtrail.ui.LiveWalkScreen
 import com.example.pawtrail.ui.SaveWalkScreen

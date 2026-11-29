@@ -10,7 +10,7 @@ import androidx.room.Room
 import com.example.pawtrail.data.AppDatabase
 import com.example.pawtrail.model.HomeViewModel
 import com.example.pawtrail.navigation.PawTrailApp
-import com.example.pawtrail.ui.DogsViewModel
+import com.example.pawtrail.model.DogsViewModel
 import com.example.pawtrail.ui.theme.PawTrailTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,16 +21,15 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java,
             "pawtrail_database"
-        ).fallbackToDestructiveMigration(dropAllTables = true).build()
+        ).build()
     }
 
-    // Changed in prompt 2: Create ViewModels using companion Factories
     private val homeViewModel: HomeViewModel by viewModels {
-        HomeViewModel.Factory(database.dogDao(), database.walkDao())
+        HomeViewModel.factory(database.dogDao(), database.walkDao())
     }
 
     private val dogsViewModel: DogsViewModel by viewModels {
-        DogsViewModel.Factory(database.dogDao())
+        DogsViewModel.factory(database.dogDao())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -63,25 +63,11 @@ fun HomeScreen(
     val walks by viewModel.walks.collectAsStateWithLifecycle(initialValue = emptyList())
     val dogNames = dogs.associate { it.dogId to it.name }
 
-    val totalDistanceKm = walks.sumOf { it.distanceKm }
-    val totalWalksCount = walks.size
-    val activeDogsCount = dogs.size
-
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val walkStartedMsg = stringResource(id = R.string.snackbar_walk_started)
-    val dogSelectedMsg = stringResource(id = R.string.snackbar_dog_selected, "%s")
-    val walkSelectedMsg = stringResource(id = R.string.snackbar_walk_selected)
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = {
-                    scope.launch { snackbarHostState.showSnackbar(walkStartedMsg) }
-                    onStartWalkClick()
-                },
+                onClick = { onStartWalkClick },
                 icon = {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
@@ -106,11 +92,7 @@ fun HomeScreen(
             }
 
             item {
-                WeeklyChartPlaceholder(
-                    totalDistanceKm = totalDistanceKm,
-                    totalWalksCount = totalWalksCount,
-                    activeDogsCount = activeDogsCount
-                )
+                WeeklyChartPlaceholder()
             }
 
             // My Dogs Section
@@ -132,12 +114,8 @@ fun HomeScreen(
                         items(dogs, key = { it.dogId }) { dog ->
                             DogCard(
                                 dog = dog,
-                                onClick = {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(dogSelectedMsg.format(dog.name))
-                                    }
-                                    onDogClick(dog.dogId)
-                                }
+                                onClick = { onDogClick(dog.dogId) }
+
                             )
                         }
                     }
@@ -162,12 +140,7 @@ fun HomeScreen(
                     WalkCard(
                         walk = walk,
                         dogName = dogNames[walk.dogId] ?: stringResource(id = R.string.unknown_dog),
-                        onClick = {
-                            scope.launch {
-                                snackbarHostState.showSnackbar(walkSelectedMsg.format(walk.distanceKm))
-                            }
-                            onWalkClick(walk.walkId)
-                        }
+                        onClick = { onWalkClick(walk.walkId) }
                     )
                 }
             }
@@ -188,37 +161,15 @@ fun WeatherCardPlaceholder() {
     ) {}
 }
 
+// Blank space for the weekly chart from the original design.
 @Composable
-fun WeeklyChartPlaceholder(
-    totalDistanceKm: Double,
-    totalWalksCount: Int,
-    activeDogsCount: Int
-) {
+fun WeeklyChartPlaceholder() {
     ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(160.dp),
         shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StatItem(
-                label = stringResource(id = R.string.stat_label_this_week),
-                value = stringResource(id = R.string.stat_value_km, totalDistanceKm)
-            )
-            StatItem(
-                label = stringResource(id = R.string.stat_label_total_walks),
-                value = totalWalksCount.toString()
-            )
-            StatItem(
-                label = stringResource(id = R.string.stat_label_active_dogs),
-                value = activeDogsCount.toString()
-            )
-        }
-    }
+    ) { }
 }
 
 

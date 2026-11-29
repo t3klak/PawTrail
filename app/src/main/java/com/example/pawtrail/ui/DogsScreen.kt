@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pawtrail.R
 import com.example.pawtrail.data.Dog
+import com.example.pawtrail.model.DogsViewModel
 import kotlinx.coroutines.launch
 
 // Changed in prompt 2: My Dogs screen with list, add/edit form dialog, and delete confirmation dialog
