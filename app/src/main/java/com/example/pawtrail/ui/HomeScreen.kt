@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.res.painterResource
 import com.example.pawtrail.R
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -71,19 +70,11 @@ fun HomeScreen(
     onDogClick: (Int) -> Unit = {},
     onWalkClick: (Int) -> Unit = {}
 ) {
-    // Sample placeholder data
-    val sampleDogs = listOf(
-        DogPlaceholder(1, "Max", "Golden Retriever", 45),
-        DogPlaceholder(2, "Bella", "Beagle", 30),
-        DogPlaceholder(3, "Rocky", "German Shepherd", 60)
-    )
+    // Changed: placeholder dogs removed. Real dogs will come from the database.
+    val sampleDogs = emptyList<DogPlaceholder>()
 
-    val sampleWalks = listOf(
-        WalkPlaceholder(1, "Max", "Today, 8:30 AM", 35, 2.4, "Happy 🐶"),
-        WalkPlaceholder(2, "Bella", "Yesterday, 5:15 PM", 20, 1.2, "Energetic ⚡"),
-        WalkPlaceholder(3, "Max", "2 days ago", 50, 3.8, "Relaxed 🌿"),
-        WalkPlaceholder(4, "Rocky", "3 days ago", 40, 3.0, "Playful 🎉")
-    )
+    // Changed: placeholder walks removed. Real walks will come from the database.
+    val sampleWalks = emptyList<WalkPlaceholder>()
 
     Scaffold(
         topBar = {
@@ -118,14 +109,14 @@ fun HomeScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Quick Start Hero Card
+            // Changed: blank placeholder for the weather card
             item {
-                StartWalkHeroCard(onStartWalkClick = onStartWalkClick)
+                WeatherCardPlaceholder()
             }
 
-            // Overview Statistics Card
+            // Changed: blank placeholder for the weekly chart
             item {
-                StatsOverviewCard()
+                WeeklyChartPlaceholder()
             }
 
             // My Dogs Section
@@ -155,99 +146,33 @@ fun HomeScreen(
     }
 }
 
+// Changed: hero card emptied and renamed. Kept as a blank space for the weather card,
+// which will be filled in when the weather API is added.
 @Composable
-fun StartWalkHeroCard(onStartWalkClick: () -> Unit) {
+fun WeatherCardPlaceholder() {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(96.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         shape = RoundedCornerShape(20.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(20.dp)
-                .fillMaxWidth()
-        ) {
-            Text(
-                text = "Ready for a walk?",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Track route, duration, distance, and mood live.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onStartWalkClick,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = stringResource(id = R.string.start_walk))
-            }
-        }
-    }
+    ) { }
 }
 
+// Changed: stats card emptied and renamed (its numbers were made up).
+// Kept as a blank space for the weekly chart from the original design.
 @Composable
-fun StatsOverviewCard() {
+fun WeeklyChartPlaceholder() {
     ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(160.dp),
         shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StatItem(label = "This Week", value = "10.4 km")
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(36.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-            )
-            StatItem(label = "Total Walks", value = "14")
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(36.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-            )
-            StatItem(label = "Active Dogs", value = "3")
-        }
-    }
+    ) { }
 }
 
-@Composable
-fun StatItem(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
 
 @Composable
 fun SectionHeader(title: String) {
