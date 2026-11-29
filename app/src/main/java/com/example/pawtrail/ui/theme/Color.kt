@@ -1,4 +1,4 @@
-package com.example.compose
+package com.example.pawtrail.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val primaryLight = Color(0xFFA73A00)
