@@ -10,6 +10,8 @@ import com.example.pawtrail.ui.HomeScreen
 import com.example.pawtrail.ui.theme.PawTrailTheme
 import androidx.room.Room
 import com.example.pawtrail.data.AppDatabase
+import androidx.activity.viewModels
+import com.example.pawtrail.model.HomeViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -22,21 +24,18 @@ class MainActivity : ComponentActivity() {
         ).build()
     }
 
+    // Creates the HomeViewModel using its factory, giving it the two DAOs (Week 8 lab pattern).
+    private val homeViewModel: HomeViewModel by viewModels {
+        HomeViewModel.factory(database.dogDao(), database.walkDao())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             PawTrailTheme {
-                HomeScreen()
+                HomeScreen(viewModel = homeViewModel)
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun MainActivityPreview() {
-    PawTrailTheme {
-        HomeScreen()
     }
 }

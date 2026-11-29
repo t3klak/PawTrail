@@ -1,9 +1,7 @@
 // Reference: GenAI see prompts 1 in report
 package com.example.pawtrail.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,8 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.pawtrail.R
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -42,9 +38,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.pawtrail.ui.theme.PawTrailTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.pawtrail.data.Dog
+import com.example.pawtrail.model.HomeViewModel
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import com.example.pawtrail.data.Walk
 
 // Placeholder data models
 data class DogPlaceholder(
@@ -66,15 +69,19 @@ data class WalkPlaceholder(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    viewModel: HomeViewModel,
     onStartWalkClick: () -> Unit = {},
     onDogClick: (Int) -> Unit = {},
     onWalkClick: (Int) -> Unit = {}
 ) {
-    // Changed: placeholder dogs removed. Real dogs will come from the database.
-    val sampleDogs = emptyList<DogPlaceholder>()
+    // Changed: dogs now come from the database through the ViewModel.
+    val dogs by viewModel.dogs.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    // Changed: placeholder walks removed. Real walks will come from the database.
-    val sampleWalks = emptyList<WalkPlaceholder>()
+    // Changed: walks now come from the database through the ViewModel.
+    val walks by viewModel.walks.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    // Walks only store the dog's id, so make a lookup from id to name, e.g. {1="Biscuit", 2="Luna"}.
+    val dogNames = dogs.associate { it.dogId to it.name }
 
     Scaffold(
         topBar = {
@@ -128,8 +135,8 @@ fun HomeScreen(
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(sampleDogs) { dog ->
-                        DogCard(dog = dog, onClick = { onDogClick(dog.id) })
+                    items(dogs, key = { it.dogId }) { dog ->
+                        DogCard(dog = dog, onClick = { onDogClick(dog.dogId) })
                     }
                 }
             }
@@ -139,8 +146,12 @@ fun HomeScreen(
                 SectionHeader(title = stringResource(id = R.string.title_walks))
             }
 
-            items(sampleWalks) { walk ->
-                WalkCard(walk = walk, onClick = { onWalkClick(walk.id) })
+            items(walks, key = { it.walkId }) { walk ->
+                WalkCard(
+                    walk = walk,
+                    dogName = dogNames[walk.dogId] ?: "",
+                    onClick = { onWalkClick(walk.walkId) }
+                )
             }
         }
     }
@@ -185,7 +196,8 @@ fun SectionHeader(title: String) {
 }
 
 @Composable
-fun DogCard(dog: DogPlaceholder, onClick: () -> Unit) {
+// Changed: uses the real Dog class from the database instead of DogPlaceholder.
+fun DogCard(dog: Dog, onClick: () -> Unit) {
     OutlinedCard(
         onClick = onClick,
         modifier = Modifier.width(160.dp),
@@ -224,8 +236,9 @@ fun DogCard(dog: DogPlaceholder, onClick: () -> Unit) {
     }
 }
 
+// Changed: uses the real Walk class; the dog's name is passed in separately.
 @Composable
-fun WalkCard(walk: WalkPlaceholder, onClick: () -> Unit) {
+fun WalkCard(walk: Walk, dogName: String, onClick: () -> Unit) {
     ElevatedCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -238,34 +251,25 @@ fun WalkCard(walk: WalkPlaceholder, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            // Left side: dog name and date
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = walk.dogName,
+                        text = dogName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = walk.mood,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
+                    // Changed: mood badge removed (not on the walk card in the design)
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = walk.date,
+                    text = formatWalkDate(walk.date),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
+            // Right side: distance and duration
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = "${walk.distanceKm} km",
@@ -293,10 +297,8 @@ fun WalkCard(walk: WalkPlaceholder, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    PawTrailTheme {
-        HomeScreen()
-    }
-}
+// Turns the stored time (milliseconds) into readable text
+fun formatWalkDate(millis: Long): String =
+    Instant.ofEpochMilli(millis)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
