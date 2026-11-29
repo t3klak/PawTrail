@@ -1,3 +1,4 @@
+<!-- Reference: GenAI see prompt 2 in report -->
 <resources>
     <string name="app_name">PawTrail</string>
 
@@ -14,8 +15,66 @@
     <string name="save">Zapisz</string>
     <string name="edit">Edytuj</string>
     <string name="back">Wstecz</string>
+    <string name="delete">Usuń</string>
+    <string name="cancel">Anuluj</string>
+    <string name="add_dog">Dodaj psa</string>
 
     <!-- Tymczasowe -->
     <string name="sample_walk">Otwórz przykładowy spacer</string>
     <string name="wip">Wkrótce</string>
+
+    <!-- Ekran główny / historia spacerów -->
+    <string name="weather_summary">%1$d°C · %2$s</string>
+    <string name="weather_light_cloud">Lekkie zachmurzenie</string>
+    <string name="weather_walk_hint">Sucho przez najbliższe 2 godziny – dobry czas na spacer</string>
+    <string name="this_week_total">Ten tydzień · %1$s</string>
+    <string name="hours_minutes">%1$d godz. %2$02d min</string>
+    <string name="goal_label">cel %1$d min</string>
+    <string name="filter_all">Wszystkie</string>
+    <string name="walk_title">%1$s · %2$s</string>
+    <string name="walk_summary">%1$.1f km · %2$d min · %3$,d kroków</string>
+    <string name="today_at">Dziś %1$s</string>
+    <string name="yesterday_at">Wczoraj %1$s</string>
+    <string name="weekly_chart_description">Minuty spacerów w każdym dniu tygodnia, od poniedziałku do niedzieli: %1$s. Dzienny cel %2$d minut.</string>
+
+    <!-- Changed in prompt 2: Nagłówek, statystyki, elementy, komunikaty snackbar i etykiety dostępności -->
+    <string name="hero_title">Gotowy na spacer?</string>
+    <string name="hero_subtitle">Śledź trasę, czas trwania, dystans i samopoczucie na żywo.</string>
+    <string name="stat_label_this_week">Ten tydzień</string>
+    <string name="stat_label_total_walks">Łącznie spacerów</string>
+    <string name="stat_label_active_dogs">Aktywne psy</string>
+    <string name="stat_value_km">%1$.1f km</string>
+    <string name="dog_name_format">🐾 %1$s</string>
+    <string name="dog_daily_goal_format">%1$d min/dzień</string>
+    <string name="duration_minutes_format">%1$d min</string>
+    <string name="distance_km_format">%1$.1f km</string>
+    <string name="no_dogs_found">Brak dodanych psów</string>
+    <string name="no_walks_found">Brak zarejestrowanych spacerów</string>
+    <string name="unknown_dog">Nieznany pies</string>
+    <string name="walk_id_label">Identyfikator spaceru: %1$d</string>
+
+    <!-- Formularz i usuwanie psa -->
+    <string name="title_add_dog">Dodaj nowego psa</string>
+    <string name="title_edit_dog">Edytuj psa</string>
+    <string name="dog_name">Imię psa</string>
+    <string name="dog_breed">Rasa</string>
+    <string name="dog_birth_year">Rok urodzenia</string>
+    <string name="dog_daily_goal">Dzienny cel (minuty)</string>
+    <string name="delete_dog_title">Usuń psa</string>
+    <string name="delete_dog_confirm_message">Czy na pewno chcesz usunąć psa %1$s? Wszystkie spacery powiązane z tym psem również zostaną usunięte.</string>
+
+    <!-- Etykiety dla dostępności -->
+    <string name="cd_start_walk_icon">Ikona rozpoczęcia spaceru</string>
+    <string name="cd_duration_icon">Ikona czasu trwania</string>
+    <string name="cd_dog_icon">Ikona psa</string>
+    <string name="cd_add_dog">Ikona dodawania psa</string>
+    <string name="cd_back">Ikona nawigacji wstecz</string>
+
+    <!-- Komunikaty Snackbar -->
+    <string name="snackbar_walk_started">Rozpoczynanie nowego spaceru!</string>
+    <string name="snackbar_dog_selected">Wybrano psa: %1$s</string>
+    <string name="snackbar_walk_selected">Wybrano spacer (%1$.1f km)</string>
+    <string name="snackbar_dog_added">Dodano psa %1$s</string>
+    <string name="snackbar_dog_updated">Zaktualizowano psa %1$s</string>
+    <string name="snackbar_dog_deleted">Usunięto psa %1$s</string>
 </resources>

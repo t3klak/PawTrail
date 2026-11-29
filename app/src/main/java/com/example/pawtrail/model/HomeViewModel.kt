@@ -1,3 +1,4 @@
+// Reference: GenAI see prompt 2 in report
 package com.example.pawtrail.model
 
 import androidx.lifecycle.ViewModel
@@ -18,7 +19,7 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
 
     // Tells Android how to create this ViewModel with the DAOs it needs (same as the lab).
     companion object {
-        fun factory(dogDao: DogDao, walkDao: WalkDao): ViewModelProvider.Factory =
+        fun Factory(dogDao: DogDao, walkDao: WalkDao): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -26,5 +27,7 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
                     return HomeViewModel(dogDao, walkDao) as T
                 }
             }
+
+        fun factory(dogDao: DogDao, walkDao: WalkDao): ViewModelProvider.Factory = Factory(dogDao, walkDao)
     }
 }

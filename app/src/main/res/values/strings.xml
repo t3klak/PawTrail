@@ -1,3 +1,4 @@
+<!-- Reference: GenAI see prompt 2 in report -->
 <resources>
     <string name="app_name">PawTrail</string>
 
@@ -14,8 +15,66 @@
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="add_dog">Add Dog</string>
 
     <!-- Temp -->
     <string name="sample_walk">Open sample walk</string>
     <string name="wip">wip</string>
+
+    <!-- Home / Walk History -->
+    <string name="weather_summary">%1$d°C · %2$s</string>
+    <string name="weather_light_cloud">Light cloud</string>
+    <string name="weather_walk_hint">Dry for the next 2 hours – good time for a walk</string>
+    <string name="this_week_total">This week · %1$s</string>
+    <string name="hours_minutes">%1$dh %2$02dm</string>
+    <string name="goal_label">goal %1$dm</string>
+    <string name="filter_all">All</string>
+    <string name="walk_title">%1$s · %2$s</string>
+    <string name="walk_summary">%1$.1f km · %2$d min · %3$,d steps</string>
+    <string name="today_at">Today %1$s</string>
+    <string name="yesterday_at">Yesterday %1$s</string>
+    <string name="weekly_chart_description">Minutes walked each day this week, Monday to Sunday: %1$s. Daily goal %2$d minutes.</string>
+
+    <!-- Changed in prompt 2: Hero card, stats, items, snackbars, and accessibility strings -->
+    <string name="hero_title">Ready for a walk?</string>
+    <string name="hero_subtitle">Track route, duration, distance, and mood live.</string>
+    <string name="stat_label_this_week">This Week</string>
+    <string name="stat_label_total_walks">Total Walks</string>
+    <string name="stat_label_active_dogs">Active Dogs</string>
+    <string name="stat_value_km">%1$.1f km</string>
+    <string name="dog_name_format">🐾 %1$s</string>
+    <string name="dog_daily_goal_format">%1$d min/day</string>
+    <string name="duration_minutes_format">%1$d min</string>
+    <string name="distance_km_format">%1$.1f km</string>
+    <string name="no_dogs_found">No dogs found</string>
+    <string name="no_walks_found">No walks recorded yet</string>
+    <string name="unknown_dog">Unknown Dog</string>
+    <string name="walk_id_label">Walk ID: %1$d</string>
+
+    <!-- Dogs form & delete strings -->
+    <string name="title_add_dog">Add New Dog</string>
+    <string name="title_edit_dog">Edit Dog</string>
+    <string name="dog_name">Dog Name</string>
+    <string name="dog_breed">Breed</string>
+    <string name="dog_birth_year">Birth Year</string>
+    <string name="dog_daily_goal">Daily Goal (minutes)</string>
+    <string name="delete_dog_title">Delete Dog</string>
+    <string name="delete_dog_confirm_message">Are you sure you want to delete %1$s? All walk records associated with this dog will also be deleted.</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="cd_start_walk_icon">Start walk icon</string>
+    <string name="cd_duration_icon">Duration icon</string>
+    <string name="cd_dog_icon">Dog icon</string>
+    <string name="cd_add_dog">Add dog icon</string>
+    <string name="cd_back">Back navigation icon</string>
+
+    <!-- Snackbar messages -->
+    <string name="snackbar_walk_started">Starting walk!</string>
+    <string name="snackbar_dog_selected">Selected dog: %1$s</string>
+    <string name="snackbar_walk_selected">Selected walk (%1$.1f km)</string>
+    <string name="snackbar_dog_added">Added dog %1$s</string>
+    <string name="snackbar_dog_updated">Updated dog %1$s</string>
+    <string name="snackbar_dog_deleted">Deleted dog %1$s</string>
 </resources>
