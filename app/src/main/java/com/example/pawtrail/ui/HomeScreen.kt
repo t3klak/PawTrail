@@ -67,7 +67,7 @@ fun HomeScreen(
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { onStartWalkClick },
+                onClick = onStartWalkClick ,
                 icon = {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,

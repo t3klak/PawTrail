@@ -77,4 +77,11 @@
     <string name="snackbar_dog_added">Added dog %1$s</string>
     <string name="snackbar_dog_updated">Updated dog %1$s</string>
     <string name="snackbar_dog_deleted">Deleted dog %1$s</string>
+
+    <!-- Live Walk -->
+    <string name="location_permission_needed">PawTrail needs your location to record the walk route and distance.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="waiting_for_gps">Waiting for GPS…</string>
+    <string name="gps_points_recorded">%1$d GPS points recorded</string>
+    <string name="current_position">Position: %1$.5f, %2$.5f</string>
 </resources>

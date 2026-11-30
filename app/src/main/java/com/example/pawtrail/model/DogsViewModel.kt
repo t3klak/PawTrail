@@ -54,4 +54,5 @@ class DogsViewModel(private val dogDao: DogDao) : ViewModel() {
                     return DogsViewModel(dogDao) as T
                 }
             }
+        }
     }

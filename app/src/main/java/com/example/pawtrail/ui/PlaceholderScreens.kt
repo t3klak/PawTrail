@@ -17,26 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.pawtrail.R
 
-@Composable
-fun LiveWalkScreen(onFinishWalk: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(id = R.string.title_live_walk),
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onFinishWalk) {
-            Text(text = stringResource(id = R.string.finish))
-        }
-    }
-}
 
+//GenAI prompt 2
 @Composable
 fun SaveWalkScreen(walkId: Int, onSaveComplete: () -> Unit) {
     Column(
@@ -62,6 +44,7 @@ fun SaveWalkScreen(walkId: Int, onSaveComplete: () -> Unit) {
     }
 }
 
+//GenAI prompt 2
 @Composable
 fun WalkDetailsScreen(walkId: Int) {
     Column(

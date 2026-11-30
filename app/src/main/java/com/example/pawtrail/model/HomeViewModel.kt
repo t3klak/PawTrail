@@ -27,4 +27,5 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
                     return HomeViewModel(dogDao, walkDao) as T
                 }
             }
+        }
     }
