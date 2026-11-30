@@ -22,7 +22,9 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java,
             "pawtrail_database"
-        ).build()
+        )
+            .fallbackToDestructiveMigration(dropAllTables = true) // Prompt 9: rebuild the database when the version changes
+            .build()
     }
 
     private val homeViewModel: HomeViewModel by viewModels {

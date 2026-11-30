@@ -1,4 +1,4 @@
-// Reference: GenAI see prompt 8 in report
+// Reference: GenAI see prompt 8 and prompt 9 in report
 package com.example.pawtrail.ui
 
 import androidx.compose.foundation.horizontalScroll
@@ -36,8 +36,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pawtrail.R
 import com.example.pawtrail.model.WalkViewModel
 
+// The three moods: the stored value stays in English, only the chip label is translated.
+private val moodOptions = listOf(
+    "Happy" to R.string.mood_happy,
+    "OK" to R.string.mood_ok,
+    "Tired" to R.string.mood_tired
+)
+
 // Save Walk: the input screen shown after Finish on Live Walk.
-// Time and distance are already filled in; the user picks the dog and mood, adds optional notes, and saves.
+// Changed in prompt 9: several dogs can be chosen, and each chosen dog gets its own mood question.
 @Composable
 fun SaveWalkScreen(
     viewModel: WalkViewModel,
@@ -46,15 +53,13 @@ fun SaveWalkScreen(
 ) {
     val finishedWalk by viewModel.finishedWalk.collectAsStateWithLifecycle()
     val dogs by viewModel.dogs.collectAsStateWithLifecycle()
+    val dogMoods by viewModel.dogMoods.collectAsStateWithLifecycle()
 
-    // The user's choices on this form (rememberSaveable keeps them if the phone is rotated).
-    var selectedDogId by rememberSaveable { mutableStateOf<Int?>(null) }
-    var mood by rememberSaveable { mutableStateOf("Happy") }
     var notes by rememberSaveable { mutableStateOf("") }
 
     // If there is only one dog, choose it automatically (less tapping).
     LaunchedEffect(dogs) {
-        if (selectedDogId == null && dogs.size == 1) selectedDogId = dogs.first().dogId
+        if (dogMoods.isEmpty() && dogs.size == 1) viewModel.toggleDog(dogs.first().dogId)
     }
 
     // Nothing to save (e.g. the screen was opened without finishing a walk).
@@ -110,7 +115,7 @@ fun SaveWalkScreen(
             }
         }
 
-        // Which dog: one chip per dog from the database
+        // Which dogs: one chip per dog, tap to select or unselect (several allowed)
         Text(stringResource(R.string.choose_dog), style = MaterialTheme.typography.titleMedium)
         if (dogs.isEmpty()) {
             Text(stringResource(R.string.no_dogs_for_walk), color = MaterialTheme.colorScheme.error)
@@ -121,28 +126,38 @@ fun SaveWalkScreen(
             ) {
                 dogs.forEach { dog ->
                     FilterChip(
-                        selected = selectedDogId == dog.dogId,
-                        onClick = { selectedDogId = dog.dogId },
+                        selected = dog.dogId in dogMoods,
+                        onClick = { viewModel.toggleDog(dog.dogId) },
                         label = { Text(dog.name) }
                     )
                 }
             }
         }
 
-        // Mood: the stored value stays in English ("Happy", "OK", "Tired");
-        // only the label on the chip is translated.
-        Text(stringResource(R.string.mood_question), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                "Happy" to R.string.mood_happy,
-                "OK" to R.string.mood_ok,
-                "Tired" to R.string.mood_tired
-            ).forEach { (value, label) ->
-                FilterChip(
-                    selected = mood == value,
-                    onClick = { mood = value },
-                    label = { Text(stringResource(label)) }
-                )
+        // One mood card per chosen dog: "How was Rex's walk?"
+        dogs.filter { it.dogId in dogMoods }.forEach { dog ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.mood_question_for_dog, dog.name),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        moodOptions.forEach { (value, label) ->
+                            FilterChip(
+                                selected = dogMoods[dog.dogId] == value,
+                                onClick = { viewModel.setMood(dog.dogId, value) },
+                                label = { Text(stringResource(label)) }
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -155,7 +170,7 @@ fun SaveWalkScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Discard or Save. Save only works once a dog is chosen.
+        // Discard or Save. Save only works once at least one dog is chosen.
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
                 onClick = {
@@ -168,12 +183,10 @@ fun SaveWalkScreen(
             }
             Button(
                 onClick = {
-                    selectedDogId?.let { dogId ->
-                        viewModel.saveWalk(dogId, mood, notes)
-                        onSaved()
-                    }
+                    viewModel.saveWalk(notes)
+                    onSaved()
                 },
-                enabled = selectedDogId != null,
+                enabled = dogMoods.isNotEmpty(),
                 modifier = Modifier.weight(1f)
             ) {
                 Text(stringResource(R.string.save))

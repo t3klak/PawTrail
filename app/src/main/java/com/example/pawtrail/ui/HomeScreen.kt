@@ -62,6 +62,11 @@ fun HomeScreen(
     val dogs by viewModel.dogs.collectAsStateWithLifecycle(initialValue = emptyList())
     val walks by viewModel.walks.collectAsStateWithLifecycle(initialValue = emptyList())
     val dogNames = dogs.associate { it.dogId to it.name }
+    // Prompt 9: for each walk, the names of the dogs on it, e.g. {5 → ["Rex", "Bella"]}
+    val walkDogs by viewModel.walkDogs.collectAsStateWithLifecycle(initialValue = emptyList())
+    val dogsPerWalk = walkDogs
+        .groupBy { it.walkId }
+        .mapValues { (_, links) -> links.mapNotNull { dogNames[it.dogId] } }
 
     Scaffold(
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)
@@ -139,7 +144,9 @@ fun HomeScreen(
                 items(walks, key = { it.walkId }) { walk ->
                     WalkCard(
                         walk = walk,
-                        dogName = dogNames[walk.dogId] ?: stringResource(id = R.string.unknown_dog),
+                        // Changed in prompt 9: all the walk's dogs, e.g. "Rex & Bella"
+                        dogName = joinDogNames(dogsPerWalk[walk.walkId].orEmpty())
+                            .ifEmpty { stringResource(id = R.string.unknown_dog) },
                         onClick = { onWalkClick(walk.walkId) }
                     )
                 }
@@ -282,3 +289,8 @@ fun formatWalkDate(millis: Long): String {
     val formatter = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
     return formatter.format(Date(millis))
 }
+
+// Prompt 9: "Rex", "Rex & Bella", or "Rex, Bella & Max"
+fun joinDogNames(names: List<String>): String =
+    if (names.size <= 1) names.joinToString()
+    else names.dropLast(1).joinToString(", ") + " & " + names.last()

@@ -1,4 +1,4 @@
-// Reference: GenAI see prompt 8 in report
+// Reference: GenAI see prompt 8 and prompt 9 in report
 package com.example.pawtrail.model
 
 import androidx.lifecycle.ViewModel
@@ -24,7 +24,7 @@ data class FinishedWalk(
 )
 
 // Based on NoteViewModel from the Week 8 lab.
-// Holds the walk that just finished, then saves it to the database with the chosen dog and mood.
+// Holds the walk that just finished, then saves it with the chosen dogs and their moods.
 class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() {
 
     // SELECT: the dogs to choose from on the Save Walk screen.
@@ -38,6 +38,11 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
     private val _finishedWalk = MutableStateFlow<FinishedWalk?>(null)
     val finishedWalk: StateFlow<FinishedWalk?> = _finishedWalk.asStateFlow()
 
+    // Prompt 9: the dogs chosen for this walk and each one's mood, e.g. {1 → "Happy", 2 → "Tired"}.
+    // A dog is "selected" if it is in this map.
+    private val _dogMoods = MutableStateFlow<Map<Int, String>>(emptyMap())
+    val dogMoods: StateFlow<Map<Int, String>> = _dogMoods.asStateFlow()
+
     // Called by Live Walk when Finish is pressed: keep the walk's numbers until it's saved.
     fun finishWalk(durationSeconds: Long, distanceMeters: Double, route: String) {
         _finishedWalk.value = FinishedWalk(
@@ -46,31 +51,46 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
             distanceMeters = distanceMeters,
             route = route
         )
+        _dogMoods.value = emptyMap() // start with no dogs chosen
     }
 
-    // INSERT: save the finished walk for the chosen dog, then clear it.
-    fun saveWalk(dogId: Int, mood: String, notes: String) {
+    // Prompt 9: tap a dog chip → add it (mood starts as "Happy") or remove it if already chosen.
+    fun toggleDog(dogId: Int) {
+        val current = _dogMoods.value
+        _dogMoods.value = if (dogId in current) current - dogId else current + (dogId to "Happy")
+    }
+
+    // Prompt 9: change one dog's mood.
+    fun setMood(dogId: Int, mood: String) {
+        _dogMoods.value = _dogMoods.value + (dogId to mood)
+    }
+
+    // INSERT: save the walk plus one walk_dogs row per chosen dog, then clear everything.
+    fun saveWalk(notes: String) {
         val walk = _finishedWalk.value ?: return
+        val dogMoods = _dogMoods.value
+        if (dogMoods.isEmpty()) return // a walk must have at least one dog
         viewModelScope.launch {
-            walkDao.insert(
+            walkDao.insertWalkWithDogs(
                 Walk(
-                    dogId = dogId,
                     date = walk.startTime,
                     durationMinutes = ((walk.durationSeconds + 30) / 60).toInt(), // nearest minute
                     distanceKm = walk.distanceMeters / 1000,
                     steps = 0, // filled in once the step counter is added
                     route = walk.route,
-                    mood = mood,
                     notes = notes.trim()
-                )
+                ),
+                dogMoods
             )
             _finishedWalk.value = null
+            _dogMoods.value = emptyMap()
         }
     }
 
     // The user chose not to keep this walk.
     fun discardWalk() {
         _finishedWalk.value = null
+        _dogMoods.value = emptyMap()
     }
 
     // Tells Android how to create this ViewModel with the DAOs it needs (same as the lab).

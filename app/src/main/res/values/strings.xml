@@ -90,7 +90,7 @@
 
     <!-- Save Walk (prompt 8) -->
     <string name="choose_dog">Which dog did you walk?</string>
-    <string name="mood_question">How was the walk?</string>
+    <string name="mood_question_for_dog">How was %1$s\'s walk?</string>
     <string name="mood_happy">Happy</string>
     <string name="mood_ok">OK</string>
     <string name="mood_tired">Tired</string>
