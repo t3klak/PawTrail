@@ -1,26 +1,40 @@
+// Reference: GenAI see prompt 2 in report
 package com.example.pawtrail.ui
 
 import android.annotation.SuppressLint
+import android.location.Location
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.example.pawtrail.R
@@ -31,63 +45,53 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import android.location.Location
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableLongStateOf
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polyline
+import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.delay
 
-// Live Walk: records the walk's route from live GPS updates.
-// The location code is adapted from the Week 11 Location lab, Example 1 ("Where am I?").
-@SuppressLint("MissingPermission") // we always check permission before requesting updates
+// Changed in prompt 2: Live Walk with Google Map displaying live polyline route, start/current markers, and animated camera updates
+@SuppressLint("MissingPermission")
 @Composable
 fun LiveWalkScreen(onFinishWalk: () -> Unit) {
     val context = LocalContext.current
 
-    // The client that talks to GPS / Wi-Fi / cell towers for us (created once). From the lab.
     val fusedClient = remember { LocationServices.getFusedLocationProviderClient(context) }
-
-    // Has the user allowed location?
     var hasPermission by remember { mutableStateOf(context.hasLocationPermission()) }
 
-    // Every GPS point recorded during this walk: this is the route.
-    // A "state list", so the screen redraws each time a point is added.
     val routePoints = remember { mutableStateListOf<LatLng>() }
-
-    // Total distance walked so far, in metres.
     var distanceMeters by remember { mutableDoubleStateOf(0.0) }
-
-    // Seconds since the walk started.
     var elapsedSeconds by remember { mutableLongStateOf(0L) }
 
-    // Shows Android's "Allow location?" popup and receives the answer. From the lab.
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         hasPermission = result.values.any { it }
     }
 
-    // Ask straight away when the screen opens, if not already allowed.
     LaunchedEffect(Unit) {
         if (!hasPermission) permissionLauncher.launch(LOCATION_PERMISSIONS)
     }
 
-    // How often we want updates: every 5 seconds, high accuracy. From the lab.
     val locationRequest = remember {
         LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5_000L)
             .setMinUpdateIntervalMillis(2_000L)
             .build()
     }
 
-    // Runs each time a new location arrives: add it to the route and add up the distance.
-    // Changed from the lab: we keep every point, and measure the gap to the previous one.
     val locationCallback = remember {
         object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 val loc = result.lastLocation ?: return
                 val newPoint = LatLng(loc.latitude, loc.longitude)
 
-                // Distance from the previous point, using Location.distanceBetween (Lab 11, Example 2).
                 routePoints.lastOrNull()?.let { previous ->
                     val gap = FloatArray(1)
                     Location.distanceBetween(
@@ -103,7 +107,6 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
         }
     }
 
-    // Listen only while the screen is visible (Compose version of onStart/onStop). From the lab.
     LifecycleStartEffect(hasPermission) {
         if (hasPermission) {
             fusedClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
@@ -111,7 +114,6 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
         onStopOrDispose { fusedClient.removeLocationUpdates(locationCallback) }
     }
 
-    // Timer: add one second, every second, while this screen is open.
     LaunchedEffect(Unit) {
         while (true) {
             delay(1_000)
@@ -119,7 +121,21 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
         }
     }
 
-    // ----- UI (temporary layout: the map comes next) -----
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(
+            routePoints.lastOrNull() ?: LatLng(52.2297, 21.0122), 16f
+        )
+    }
+
+    // Auto-center camera whenever a new GPS location is recorded
+    LaunchedEffect(routePoints.size) {
+        routePoints.lastOrNull()?.let { latestPoint ->
+            cameraPositionState.animate(
+                CameraUpdateFactory.newLatLngZoom(latestPoint, 17f)
+            )
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -132,25 +148,129 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
                 Text(stringResource(R.string.allow_location))
             }
         } else {
-            // Big timer, mm:ss
-            Text(stringResource(R.string.label_time), style = MaterialTheme.typography.labelLarge)
+            // Live Walk Stats Card Header
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.label_time),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = stringResource(R.string.label_distance),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.distance_walked, distanceMeters / 1000),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
             Text(
-                text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
-                style = MaterialTheme.typography.displayMedium
+                text = stringResource(R.string.gps_points_recorded, routePoints.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Text(stringResource(R.string.label_distance), style = MaterialTheme.typography.labelLarge)
-            Text(
-                text = stringResource(R.string.distance_walked, distanceMeters / 1000),
-                style = MaterialTheme.typography.headlineMedium
-            )
+            // Map Area displaying walk route
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    GoogleMap(
+                        modifier = Modifier.fillMaxSize(),
+                        cameraPositionState = cameraPositionState,
+                        properties = MapProperties(isMyLocationEnabled = hasPermission),
+                        uiSettings = MapUiSettings(
+                            zoomControlsEnabled = true,
+                            myLocationButtonEnabled = true
+                        )
+                    ) {
+                        // Draw Polyline connecting all route points
+                        if (routePoints.size >= 2) {
+                            Polyline(
+                                points = routePoints.toList(),
+                                color = MaterialTheme.colorScheme.primary,
+                                width = 12f
+                            )
+                        }
 
-            // Kept for testing; will be replaced by the map
-            Text(stringResource(R.string.gps_points_recorded, routePoints.size))
+                        // Mark start point
+                        routePoints.firstOrNull()?.let { startPoint ->
+                            Marker(
+                                state = remember(startPoint) { MarkerState(position = startPoint) },
+                                title = stringResource(R.string.start_walk)
+                            )
+                        }
+
+                        // Mark current position if multiple points recorded
+                        if (routePoints.size > 1) {
+                            routePoints.lastOrNull()?.let { currentPoint ->
+                                Marker(
+                                    state = remember(currentPoint) { MarkerState(position = currentPoint) },
+                                    title = stringResource(R.string.title_live_walk)
+                                )
+                            }
+                        }
+                    }
+
+                    if (routePoints.isEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            )
+                        ) {
+                            Text(
+                                text = stringResource(R.string.waiting_for_gps),
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+            }
         }
 
-        Button(onClick = onFinishWalk) {
-            Text(stringResource(R.string.finish))
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Button(
+            onClick = onFinishWalk,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.finish))
         }
     }
 }

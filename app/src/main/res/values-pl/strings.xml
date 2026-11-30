@@ -77,4 +77,14 @@
     <string name="snackbar_dog_added">Dodano psa %1$s</string>
     <string name="snackbar_dog_updated">Zaktualizowano psa %1$s</string>
     <string name="snackbar_dog_deleted">Usunięto psa %1$s</string>
+
+    <!-- Spacer na żywo -->
+    <string name="location_permission_needed">PawTrail potrzebuje dostępu do lokalizacji, aby rejestrować trasę i dystans spaceru.</string>
+    <string name="allow_location">Zezwól na lokalizację</string>
+    <string name="waiting_for_gps">Czekanie na sygnał GPS…</string>
+    <string name="gps_points_recorded">Zarejestrowane punkty GPS: %1$d</string>
+    <string name="current_position">Pozycja: %1$.5f, %2$.5f</string>
+    <string name="label_time">Czas</string>
+    <string name="label_distance">Dystans</string>
+    <string name="distance_walked">%1$.2f km</string>
 </resources>
