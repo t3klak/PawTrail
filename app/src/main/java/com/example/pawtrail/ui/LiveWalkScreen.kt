@@ -63,11 +63,12 @@ import kotlinx.coroutines.delay
 // Changed in prompt 4: fusedClient.lastLocation gives a first position straight away.
 // Changed in prompt 5: Initialized MapsInitializer and added try-catch protection around CameraUpdateFactory to prevent NullPointerException
 // Changed in prompt 6: Added RouteVisualizerCanvas and view mode selector (Google Map vs Route Canvas) so route and points are drawn on screen
-// Prompt 5 and 6 changes are no longer needed so have been removed from the code.
+// Prompt 5 and 6 changes are no longer needed and have been removed from the code.
 
 @SuppressLint("MissingPermission") // we always check permission before requesting updates
 @Composable
-fun LiveWalkScreen(onFinishWalk: () -> Unit) {
+// Changed in prompt 8: Finish now passes the walk's time, distance and route out to be saved.
+fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double, route: String) -> Unit) {
     val context = LocalContext.current
 
     // The client that talks to GPS / Wi-Fi / cell towers for us (created once). From the lab.
@@ -297,7 +298,11 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
         Spacer(modifier = Modifier.height(4.dp))
 
         Button(
-            onClick = onFinishWalk,
+            onClick = {
+                // Turn the GPS points into text ("lat,lng;lat,lng;...") so they can be stored.
+                val routeText = routePoints.joinToString(";") { "${it.latitude},${it.longitude}" }
+                onFinishWalk(elapsedSeconds, distanceMeters, routeText)
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = stringResource(R.string.finish))

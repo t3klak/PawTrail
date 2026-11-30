@@ -87,4 +87,15 @@
     <string name="label_time">Time</string>
     <string name="label_distance">Distance</string>
     <string name="distance_walked">%1$.2f km</string>
+
+    <!-- Save Walk (prompt 8) -->
+    <string name="choose_dog">Which dog did you walk?</string>
+    <string name="mood_question">How was the walk?</string>
+    <string name="mood_happy">Happy</string>
+    <string name="mood_ok">OK</string>
+    <string name="mood_tired">Tired</string>
+    <string name="notes_optional">Notes (optional)</string>
+    <string name="discard">Discard</string>
+    <string name="no_dogs_for_walk">Add a dog in My Dogs first, then you can save walks for it.</string>
+    <string name="no_walk_to_save">No walk to save. Start a walk from the home screen.</string>
 </resources>

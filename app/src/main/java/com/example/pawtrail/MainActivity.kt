@@ -12,6 +12,7 @@ import com.example.pawtrail.model.HomeViewModel
 import com.example.pawtrail.navigation.PawTrailApp
 import com.example.pawtrail.model.DogsViewModel
 import com.example.pawtrail.ui.theme.PawTrailTheme
+import com.example.pawtrail.model.WalkViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -32,6 +33,11 @@ class MainActivity : ComponentActivity() {
         DogsViewModel.factory(database.dogDao())
     }
 
+    // Changed in prompt 8: ViewModel for finishing and saving walks
+    private val walkViewModel: WalkViewModel by viewModels {
+        WalkViewModel.factory(database.walkDao(), database.dogDao())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -40,7 +46,8 @@ class MainActivity : ComponentActivity() {
                 // Changed in prompt 2: Launch PawTrailApp entry point with bottom bar navigation
                 PawTrailApp(
                     homeViewModel = homeViewModel,
-                    dogsViewModel = dogsViewModel
+                    dogsViewModel = dogsViewModel,
+                    walkViewModel = walkViewModel // Prompt 8
                 )
             }
         }

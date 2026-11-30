@@ -32,6 +32,8 @@ import com.example.pawtrail.ui.HomeScreen
 import com.example.pawtrail.ui.LiveWalkScreen
 import com.example.pawtrail.ui.SaveWalkScreen
 import com.example.pawtrail.ui.WalkDetailsScreen
+import com.example.pawtrail.model.WalkViewModel
+
 
 sealed class Screen(val route: String) {
     object Walks : Screen("walks")
@@ -50,7 +52,8 @@ sealed class Screen(val route: String) {
 @Composable
 fun PawTrailApp(
     homeViewModel: HomeViewModel,
-    dogsViewModel: DogsViewModel
+    dogsViewModel: DogsViewModel,
+    walkViewModel: WalkViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -153,15 +156,27 @@ fun PawTrailApp(
             composable(Screen.Dogs.route) {
                 DogsScreen(viewModel = dogsViewModel)
             }
+            // Changed in prompt 8: Finish hands the walk to WalkViewModel and opens Save Walk.
             composable(Screen.LiveWalk.route) {
-                LiveWalkScreen(onFinishWalk = { navController.popBackStack() })
+                LiveWalkScreen(onFinishWalk = { seconds, meters, route ->
+                    walkViewModel.finishWalk(seconds, meters, route)
+                    navController.navigate(Screen.SaveWalk.createRoute(-1)) {
+                        // Remove Live Walk from the history, so Back from Save Walk goes home
+                        popUpTo(Screen.LiveWalk.route) { inclusive = true }
+                    }
+                })
             }
             composable(
                 route = Screen.SaveWalk.route,
                 arguments = listOf(navArgument("walkId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                val walkId = backStackEntry.arguments?.getInt("walkId") ?: -1
-                SaveWalkScreen(walkId = walkId, onSaveComplete = { navController.popBackStack() })
+            ) {
+                // Changed in prompt 8: real Save Walk screen. walkId -1 = a new walk
+                // (kept in the route so editing an existing walk can be added later).
+                SaveWalkScreen(
+                    viewModel = walkViewModel,
+                    onSaved = { navController.popBackStack() },
+                    onDiscard = { navController.popBackStack() }
+                )
             }
             composable(
                 route = Screen.WalkDetails.route,
