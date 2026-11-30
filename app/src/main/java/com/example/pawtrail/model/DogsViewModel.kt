@@ -19,14 +19,16 @@ class DogsViewModel(private val dogDao: DogDao) : ViewModel() {
         initialValue = emptyList()
     )
 
-    fun addDog(name: String, breed: String, birthYear: Int, dailyGoalMinutes: Int) {
+    // Changed in prompt 16: new dogs also get a chart colour
+    fun addDog(name: String, breed: String, birthYear: Int, dailyGoalMinutes: Int, colorIndex: Int) {
         viewModelScope.launch {
             dogDao.insert(
                 Dog(
                     name = name,
                     breed = breed,
                     birthYear = birthYear,
-                    dailyGoalMinutes = dailyGoalMinutes
+                    dailyGoalMinutes = dailyGoalMinutes,
+                    colorIndex = colorIndex
                 )
             )
         }

@@ -73,6 +73,8 @@ fun HomeScreen(
     val refreshWeather = {
         findWeatherLocation(context) { lat, lng -> viewModel.loadWeather(lat, lng) }
     }
+    // Prompt 16: this week's minutes per dog for the chart
+    val weeklyMinutes by viewModel.weeklyMinutes.collectAsStateWithLifecycle(initialValue = emptyMap())
     // Load it each time the home screen opens
     LaunchedEffect(Unit) { refreshWeather() }
 
@@ -111,7 +113,8 @@ fun HomeScreen(
             }
 
             item {
-                WeeklyChartPlaceholder()
+                // Changed in prompt 16: real weekly chart
+                WeeklyChartCard(dogs = dogs, weeklyMinutes = weeklyMinutes)
             }
 
             // My Dogs Section
@@ -167,18 +170,6 @@ fun HomeScreen(
             }
         }
     }
-}
-
-
-// Blank space for the weekly chart from the original design.
-@Composable
-fun WeeklyChartPlaceholder() {
-    ElevatedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(160.dp),
-        shape = RoundedCornerShape(16.dp)
-    ) { }
 }
 
 

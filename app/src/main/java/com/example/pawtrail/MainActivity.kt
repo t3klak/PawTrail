@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.room.Room
 import com.example.pawtrail.data.AppDatabase
+import com.example.pawtrail.data.MIGRATION_2_3
 import com.example.pawtrail.model.HomeViewModel
 import com.example.pawtrail.navigation.PawTrailApp
 import com.example.pawtrail.model.DogsViewModel
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
             AppDatabase::class.java,
             "pawtrail_database"
         )
+            .addMigrations(MIGRATION_2_3) // Prompt 16: keep existing data when going to version 3
             .fallbackToDestructiveMigration(dropAllTables = true) // Prompt 9: rebuild the database when the version changes
             .build()
     }

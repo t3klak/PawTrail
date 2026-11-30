@@ -48,6 +48,7 @@ import com.example.pawtrail.R
 import com.example.pawtrail.data.Dog
 import com.example.pawtrail.model.DogsViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableIntStateOf
 
 // Changed in prompt 2: My Dogs screen with list, add/edit form dialog, and delete confirmation dialog
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,10 +124,11 @@ fun DogsScreen(
         if (showDogDialog) {
             DogFormDialog(
                 dog = selectedDogForEdit,
+                newDogColorIndex = dogs.size, // Prompt 16: new dogs get the next colour
                 onDismiss = { showDogDialog = false },
-                onSave = { name, breed, birthYear, goal ->
+                onSave = { name, breed, birthYear, goal, colorIndex ->
                     if (selectedDogForEdit == null) {
-                        viewModel.addDog(name, breed, birthYear, goal)
+                        viewModel.addDog(name, breed, birthYear, goal, colorIndex)
                         scope.launch {
                             snackbarHostState.showSnackbar(addedMessage.format(name))
                         }
@@ -135,7 +137,8 @@ fun DogsScreen(
                             name = name,
                             breed = breed,
                             birthYear = birthYear,
-                            dailyGoalMinutes = goal
+                            dailyGoalMinutes = goal,
+                            colorIndex = colorIndex // Prompt 16
                         )
                         viewModel.updateDog(updated)
                         scope.launch {
@@ -207,7 +210,7 @@ fun DogListItem(dog: Dog, onClick: () -> Unit) {
                 painter = painterResource(id = R.drawable.ic_pets),
                 contentDescription = stringResource(id = R.string.cd_dog_icon),
                 modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = dogColor(dog.colorIndex) // Changed in prompt 16: the dog's chart colour
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -234,14 +237,17 @@ fun DogListItem(dog: Dog, onClick: () -> Unit) {
 @Composable
 fun DogFormDialog(
     dog: Dog?,
+    newDogColorIndex: Int, // Prompt 16
     onDismiss: () -> Unit,
-    onSave: (name: String, breed: String, birthYear: Int, goal: Int) -> Unit,
+    onSave: (name: String, breed: String, birthYear: Int, goal: Int, colorIndex: Int) -> Unit,
     onDelete: (Dog) -> Unit
 ) {
     var name by remember { mutableStateOf(dog?.name ?: "") }
     var breed by remember { mutableStateOf(dog?.breed ?: "") }
     var birthYear by remember { mutableStateOf(dog?.birthYear?.toString() ?: "2021") }
     var dailyGoal by remember { mutableStateOf(dog?.dailyGoalMinutes?.toString() ?: "45") }
+    // Prompt 16: editing keeps the dog's colour; a new dog starts on the next colour in the list
+    var colorIndex by remember { mutableIntStateOf(dog?.colorIndex ?: (newDogColorIndex % dogColorOptions.size)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -283,7 +289,10 @@ fun DogFormDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
+
                 )
+                // Prompt 16: chart colour
+                DogColorPicker(selected = colorIndex, onSelect = { colorIndex = it })
             }
         },
         confirmButton = {
@@ -292,7 +301,7 @@ fun DogFormDialog(
                     val year = birthYear.toIntOrNull() ?: 2021
                     val goal = dailyGoal.toIntOrNull() ?: 45
                     if (name.isNotBlank()) {
-                        onSave(name, breed, year, goal)
+                        onSave(name, breed, year, goal, colorIndex)
                     }
                 }
             ) {

@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 // Based on NoteViewModel from the Week 8 lab.
 // Gives the home screen the dogs and walks from the database.
@@ -27,6 +32,10 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
     // Prompt 9: which dogs were on which walk
     val walkDogs: Flow<List<WalkDog>> = walkDao.getAllWalkDogs()
     // Prompt 14: current weather for the home card (null until it has loaded)
+    // Prompt 16: minutes walked per dog on each day of this week, e.g. {1 → [20, 0, 35, 0, 0, 60, 0]}
+    // combine = recalculate whenever the walks or the walk-dog links change
+    val weeklyMinutes: Flow<Map<Int, List<Int>>> =
+        combine(walks, walkDogs) { walks, links -> minutesPerDogThisWeek(walks, links) }
     private val _weather = MutableStateFlow<CurrentWeather?>(null)
     val weather: StateFlow<CurrentWeather?> = _weather.asStateFlow()
 
@@ -59,3 +68,29 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
             }
         }
     }
+
+// Prompt 16: for each dog, the minutes walked on Monday..Sunday of the current week.
+// Only walks from this Monday 00:00 to next Monday 00:00 count, so the chart starts fresh every week.
+fun minutesPerDogThisWeek(walks: List<Walk>, links: List<WalkDog>): Map<Int, List<Int>> {
+    val zone = ZoneId.systemDefault()
+    val monday = LocalDate.now(zone).with(DayOfWeek.MONDAY)
+    val weekStart = monday.atStartOfDay(zone).toInstant().toEpochMilli()
+    val weekEnd = monday.plusWeeks(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    // This week's walks, with which day each was on (0 = Monday … 6 = Sunday)
+    val walksThisWeek = walks
+        .filter { it.date >= weekStart && it.date < weekEnd }
+        .associate { walk ->
+            val day = Instant.ofEpochMilli(walk.date).atZone(zone).dayOfWeek.value - 1
+            walk.walkId to (walk to day)
+        }
+
+    // Add each walk's minutes to every dog that was on it
+    val result = mutableMapOf<Int, MutableList<Int>>()
+    links.forEach { link ->
+        val (walk, day) = walksThisWeek[link.walkId] ?: return@forEach // not this week
+        val days = result.getOrPut(link.dogId) { MutableList(7) { 0 } }
+        days[day] += walk.durationMinutes
+    }
+    return result
+}

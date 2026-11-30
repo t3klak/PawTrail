@@ -140,4 +140,18 @@
     <string name="weather_snow">Snow</string>
     <string name="weather_thunderstorm">Thunderstorm</string>
     <string name="weather_unknown">Unknown weather</string>
+    <!-- Weekly chart and dog colours (prompt 16) -->
+    <string name="chart_title">This week</string>
+    <string name="chart_no_dogs">Add a dog to see this week\'s walking chart.</string>
+    <string name="chart_goal_hint">Bars: minutes walked each day · Dashed line: daily goal</string>
+    <string name="chart_legend">%1$s (goal %2$d min)</string>
+    <string name="chart_cd_intro">Chart of minutes walked each day this week, Monday to Sunday.</string>
+    <string name="chart_cd_dog">%1$s: %2$s minutes, daily goal %3$d minutes.</string>
+    <string name="dog_chart_color">Chart colour</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_teal">Teal</string>
 </resources>
