@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.example.pawtrail.location.hasLocationPermission
 import com.google.android.gms.location.LocationServices
+import androidx.compose.foundation.layout.WindowInsets
 
 // Changed in prompt 2: Main HomeScreen updated to observe Room state via HomeViewModel, handle accessibility, strings, snackbars, and top bar removal
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,6 +78,9 @@ fun HomeScreen(
 
     Scaffold(
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)
+        // Changed in prompt 15: PawTrailApp's Scaffold already leaves room for the status bar,
+        // so this inner Scaffold shouldn't add it again (that was the empty strip above the hero card).
+        contentWindowInsets = WindowInsets(0),
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onStartWalkClick ,
@@ -96,7 +100,9 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
+            // Changed in prompt 15: small gap at the top; extra space at the bottom
+            // so the Start walk button doesn't cover the last walk in the list
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
