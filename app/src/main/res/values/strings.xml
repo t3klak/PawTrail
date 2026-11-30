@@ -169,4 +169,12 @@
     <string name="cd_remove_favourite">Remove from favourites</string>
     <string name="delete_trail_title">Delete trail?</string>
     <string name="delete_trail_message">The trail will be removed. The original walk is kept.</string>
+    <!-- Dog profile (prompt 19) -->
+    <string name="title_dog_profile">Dog profile</string>
+    <string name="dog_born">%1$s · born %2$d</string>
+    <string name="goal_heading">Daily goal: %1$d min</string>
+    <string name="goal_last_7">Last 7 days: goal met on %1$d of 7 days</string>
+    <string name="goal_last_30">Last 30 days: goal met on %1$d of 30 days</string>
+    <string name="walk_history">Walk history</string>
+    <string name="no_walks_for_dog">%1$s has no walks yet.</string>
 </resources>

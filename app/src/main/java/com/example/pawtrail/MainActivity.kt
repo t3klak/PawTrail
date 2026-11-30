@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val dogsViewModel: DogsViewModel by viewModels {
-        DogsViewModel.factory(database.dogDao())
+        DogsViewModel.factory(database.dogDao(), database.walkDao()) // Changed in prompt 19
     }
 
     // Changed in prompt 8: ViewModel for finishing and saving walks
