@@ -49,6 +49,7 @@ import com.example.pawtrail.data.Dog
 import com.example.pawtrail.model.DogsViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.WindowInsets
 
 // Changed in prompt 2: My Dogs screen with list, add/edit form dialog, and delete confirmation dialog
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +70,9 @@ fun DogsScreen(
     val deletedMessage = stringResource(id = R.string.snackbar_dog_deleted, "%s")
 
     Scaffold(
+        // Changed in prompt 18: PawTrailApp's Scaffold already leaves room for the status bar,
+        // so this inner Scaffold shouldn't add it again (same fix as the home screen in prompt 15).
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
@@ -105,7 +109,8 @@ fun DogsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
+                // Changed in prompt 18: extra space at the bottom so the add button doesn't cover the last dog
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(dogs) { dog ->
