@@ -109,6 +109,11 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
 
     LifecycleStartEffect(hasPermission) {
         if (hasPermission) {
+            fusedClient.lastLocation.addOnSuccessListener { loc ->
+                if (loc != null && routePoints.isEmpty()) {
+                    routePoints.add(LatLng(loc.latitude, loc.longitude))
+                }
+            }
             fusedClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
         }
         onStopOrDispose { fusedClient.removeLocationUpdates(locationCallback) }
