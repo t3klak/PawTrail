@@ -184,9 +184,21 @@ fun PawTrailApp(
                 HomeScreen(
                     viewModel = homeViewModel,
                     onStartWalkClick = { navController.navigate(Screen.LiveWalk.route) },
-                    onWalkClick = { walkId -> navController.navigate(Screen.WalkDetails.createRoute(walkId)) },
+                    onWalkClick = { walkId ->
+                        navController.navigate(
+                            Screen.WalkDetails.createRoute(
+                                walkId
+                            )
+                        )
+                    },
                     // Changed in prompt 19: open the dog's profile (was: jump to My Dogs)
-                    onDogClick = { dogId -> navController.navigate(Screen.DogProfile.createRoute(dogId)) }
+                    onDogClick = { dogId ->
+                        navController.navigate(
+                            Screen.DogProfile.createRoute(
+                                dogId
+                            )
+                        )
+                    }
                 )
             }
             // Prompt 17
@@ -206,35 +218,58 @@ fun PawTrailApp(
                     }
                 })
             }
+            // Changed in prompt 8: real Save Walk screen. walkId -1 = a new walk
+            // Changed in prompt 21: route restored (it was accidentally removed in prompt 19)
             composable(
-                route = Screen.WalkDetails.route,
+                route = Screen.SaveWalk.route,
                 arguments = listOf(navArgument("walkId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                val walkId = backStackEntry.arguments?.getInt("walkId") ?: -1
-                // Prompt 17: is this walk already a trail? (live from Room)
-                val isSavedAsTrail by remember(walkId) { trailsViewModel.isWalkSaved(walkId) }
-                    .collectAsStateWithLifecycle(initialValue = false)
-                // Changed in prompt 11: real Walk Details screen (view, edit, delete)
-                // Changed in prompt 17: plus "Save as trail"
-                WalkDetailsScreen(
-                    walkId = walkId,
+            ) {
+                SaveWalkScreen(
                     viewModel = walkViewModel,
-                    isSavedAsTrail = isSavedAsTrail,
-                    onSaveAsTrail = { walk, name -> trailsViewModel.saveWalkAsTrail(walk, name) },
-                    onDeleted = { navController.popBackStack() }
+                    onSaved = { navController.popBackStack() },
+                    onDiscard = { navController.popBackStack() }
                 )
-            }
-            // Prompt 19: Dog Profile (its own route, next to the others, not inside Walk Details)
-            composable(
-                route = Screen.DogProfile.route,
-                arguments = listOf(navArgument("dogId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                val dogId = backStackEntry.arguments?.getInt("dogId") ?: -1
-                DogProfileScreen(
-                    dogId = dogId,
-                    viewModel = dogsViewModel,
-                    onWalkClick = { walkId -> navController.navigate(Screen.WalkDetails.createRoute(walkId)) }
-                )
+                composable(
+                    route = Screen.WalkDetails.route,
+                    arguments = listOf(navArgument("walkId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    val walkId = backStackEntry.arguments?.getInt("walkId") ?: -1
+                    // Prompt 17: is this walk already a trail? (live from Room)
+                    val isSavedAsTrail by remember(walkId) { trailsViewModel.isWalkSaved(walkId) }
+                        .collectAsStateWithLifecycle(initialValue = false)
+                    // Changed in prompt 11: real Walk Details screen (view, edit, delete)
+                    // Changed in prompt 17: plus "Save as trail"
+                    WalkDetailsScreen(
+                        walkId = walkId,
+                        viewModel = walkViewModel,
+                        isSavedAsTrail = isSavedAsTrail,
+                        onSaveAsTrail = { walk, name ->
+                            trailsViewModel.saveWalkAsTrail(
+                                walk,
+                                name
+                            )
+                        },
+                        onDeleted = { navController.popBackStack() }
+                    )
+                }
+                // Prompt 19: Dog Profile (its own route, next to the others, not inside Walk Details)
+                composable(
+                    route = Screen.DogProfile.route,
+                    arguments = listOf(navArgument("dogId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    val dogId = backStackEntry.arguments?.getInt("dogId") ?: -1
+                    DogProfileScreen(
+                        dogId = dogId,
+                        viewModel = dogsViewModel,
+                        onWalkClick = { walkId ->
+                            navController.navigate(
+                                Screen.WalkDetails.createRoute(
+                                    walkId
+                                )
+                            )
+                        }
+                    )
+                }
             }
         }
     }

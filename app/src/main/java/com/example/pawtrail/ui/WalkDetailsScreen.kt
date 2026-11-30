@@ -53,7 +53,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import com.example.pawtrail.data.Walk
 
@@ -306,7 +305,7 @@ fun WalkDetailsScreen(
                 TextButton(
                     onClick = {
                         showTrailDialog = false
-                        onSaveAsTrail(current, trailName.ifBlank { "Trail" })
+                        onSaveAsTrail(current, trailName)
                     },
                     enabled = trailName.isNotBlank()
                 ) {

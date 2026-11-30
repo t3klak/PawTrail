@@ -23,9 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,9 +58,16 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.runtime.mutableIntStateOf
-import com.example.pawtrail.sensors.RegisterSensors
 import com.example.pawtrail.sensors.STEP_PERMISSIONS
 import com.example.pawtrail.sensors.hasStepPermission
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import com.example.pawtrail.sensors.RegisterSensors
 
 // Live Walk: records the walk's route from live GPS updates (Week 11 Location lab, Example 1),
 // shows it on a Google Map with a Polyline (Week 11 Location lab, Example 2),
@@ -87,20 +91,21 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
     // Has the user allowed location?
     var hasPermission by remember { mutableStateOf(context.hasLocationPermission()) }
 
+    // Changed in prompt 21: rememberSaveable so the walk survives rotating the phone
     // Every GPS point recorded during this walk: this is the route.
-    val routePoints = remember { mutableStateListOf<LatLng>() }
+    val routePoints = rememberSaveable(saver = RouteSaver) { mutableStateListOf<LatLng>() }
 
     // Total distance walked so far, in metres.
-    var distanceMeters by remember { mutableDoubleStateOf(0.0) }
+    var distanceMeters by rememberSaveable { mutableDoubleStateOf(0.0) }
 
     // Seconds since the walk started.
-    var elapsedSeconds by remember { mutableLongStateOf(0L) }
+    var elapsedSeconds by rememberSaveable { mutableLongStateOf(0L) }
 
     // Prompt 12: step counting (Week 10 Sensors lab)
     var hasStepPermission by remember { mutableStateOf(context.hasStepPermission()) }
-    var steps by remember { mutableIntStateOf(0) }
+    var steps by rememberSaveable { mutableIntStateOf(0) }
     // The phone's total step count when this walk started (the sensor counts since the phone was switched on)
-    var stepBaseline by remember { mutableStateOf<Float?>(null) }
+    var stepBaseline by rememberSaveable { mutableStateOf<Float?>(null) }
 
     val sensorManager = remember(context) { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
     val stepSensor = remember(sensorManager) { sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) } // null if the phone has none
@@ -371,4 +376,11 @@ fun LiveStat(label: String, value: String, alignment: Alignment.Horizontal) {
         )
     }
 }
+
+// Prompt 21: tells rememberSaveable how to keep the route through a rotation.
+// It's stored as the same "lat,lng;lat,lng" text the database uses, and read back with parseRoute.
+private val RouteSaver = Saver<SnapshotStateList<LatLng>, String>(
+    save = { points -> points.joinToString(";") { "${it.latitude},${it.longitude}" } },
+    restore = { text -> parseRoute(text).toMutableStateList() }
+)
 

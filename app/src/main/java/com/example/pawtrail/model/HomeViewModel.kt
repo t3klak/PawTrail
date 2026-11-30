@@ -31,11 +31,11 @@ class HomeViewModel(dogDao: DogDao, walkDao: WalkDao) : ViewModel() {
     val walks: Flow<List<Walk>> = walkDao.getAll()
     // Prompt 9: which dogs were on which walk
     val walkDogs: Flow<List<WalkDog>> = walkDao.getAllWalkDogs()
-    // Prompt 14: current weather for the home card (null until it has loaded)
     // Prompt 16: minutes walked per dog on each day of this week, e.g. {1 → [20, 0, 35, 0, 0, 60, 0]}
     // combine = recalculate whenever the walks or the walk-dog links change
     val weeklyMinutes: Flow<Map<Int, List<Int>>> =
         combine(walks, walkDogs) { walks, links -> minutesPerDogThisWeek(walks, links) }
+    // Prompt 14: current weather for the home card (null until it has loaded)
     private val _weather = MutableStateFlow<CurrentWeather?>(null)
     val weather: StateFlow<CurrentWeather?> = _weather.asStateFlow()
 

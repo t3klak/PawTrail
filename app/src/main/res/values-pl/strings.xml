@@ -1,59 +1,44 @@
 <!-- Reference: GenAI see prompt 2 in report -->
+<!-- Changed in prompt 21: all strings translated (prompts 8–20 were missing), same order as values/strings.xml -->
 <resources>
     <string name="app_name">PawTrail</string>
 
     <!-- Tytuły ekranów -->
     <string name="title_walks">Spacery</string>
+    <string name="title_trails">Trasy</string>
     <string name="title_my_dogs">Moje psy</string>
     <string name="title_live_walk">Spacer na żywo</string>
     <string name="title_save_walk">Zapisz spacer</string>
     <string name="title_walk_details">Szczegóły spaceru</string>
+    <string name="title_dog_profile">Profil psa</string>
 
     <!-- Przyciski -->
     <string name="start_walk">Rozpocznij spacer</string>
     <string name="finish">Zakończ</string>
     <string name="save">Zapisz</string>
     <string name="edit">Edytuj</string>
-    <string name="back">Wstecz</string>
     <string name="delete">Usuń</string>
     <string name="cancel">Anuluj</string>
-    <string name="add_dog">Dodaj psa</string>
+    <string name="discard">Odrzuć</string>
 
-    <!-- Tymczasowe -->
-    <string name="sample_walk">Otwórz przykładowy spacer</string>
-    <string name="wip">Wkrótce</string>
-
-    <!-- Ekran główny / historia spacerów -->
-    <string name="weather_summary">%1$d°C · %2$s</string>
-    <string name="weather_light_cloud">Lekkie zachmurzenie</string>
-    <string name="weather_walk_hint">Sucho przez najbliższe 2 godziny – dobry czas na spacer</string>
-    <string name="this_week_total">Ten tydzień · %1$s</string>
+    <!-- Wspólne formaty -->
     <string name="hours_minutes">%1$d godz. %2$02d min</string>
-    <string name="goal_label">cel %1$d min</string>
-    <string name="filter_all">Wszystkie</string>
-    <string name="walk_title">%1$s · %2$s</string>
-    <string name="walk_summary">%1$.1f km · %2$d min · %3$,d kroków</string>
-    <string name="today_at">Dziś %1$s</string>
-    <string name="yesterday_at">Wczoraj %1$s</string>
-    <string name="weekly_chart_description">Minuty spacerów w każdym dniu tygodnia, od poniedziałku do niedzieli: %1$s. Dzienny cel %2$d minut.</string>
-
-    <!-- Changed in prompt 2: Nagłówek, statystyki, elementy, komunikaty snackbar i etykiety dostępności -->
-    <string name="hero_title">Gotowy na spacer?</string>
-    <string name="hero_subtitle">Śledź trasę, czas trwania, dystans i samopoczucie na żywo.</string>
-    <string name="stat_label_this_week">Ten tydzień</string>
-    <string name="stat_label_total_walks">Łącznie spacerów</string>
-    <string name="stat_label_active_dogs">Aktywne psy</string>
-    <string name="stat_value_km">%1$.1f km</string>
-    <string name="dog_name_format">🐾 %1$s</string>
-    <string name="dog_daily_goal_format">%1$d min/dzień</string>
     <string name="duration_minutes_format">%1$d min</string>
     <string name="distance_km_format">%1$.1f km</string>
-    <string name="no_dogs_found">Brak dodanych psów</string>
-    <string name="no_walks_found">Brak zarejestrowanych spacerów</string>
-    <string name="unknown_dog">Nieznany pies</string>
-    <string name="walk_id_label">Identyfikator spaceru: %1$d</string>
+    <string name="distance_walked">%1$.2f km</string>
+    <string name="label_time">Czas</string>
+    <string name="label_distance">Dystans</string>
+    <string name="label_steps">Kroki</string>
+    <string name="steps_count">%1$,d</string>
 
-    <!-- Formularz i usuwanie psa -->
+    <!-- Ekran główny -->
+    <string name="dog_name_format">🐾 %1$s</string>
+    <string name="dog_daily_goal_format">%1$d min/dzień</string>
+    <string name="no_dogs_found">Brak dodanych psów</string>
+    <string name="no_walks_found">Brak zapisanych spacerów</string>
+    <string name="unknown_dog">Nieznany pies</string>
+
+    <!-- Moje psy: formularz i usuwanie -->
     <string name="title_add_dog">Dodaj nowego psa</string>
     <string name="title_edit_dog">Edytuj psa</string>
     <string name="dog_name">Imię psa</string>
@@ -61,30 +46,116 @@
     <string name="dog_birth_year">Rok urodzenia</string>
     <string name="dog_daily_goal">Dzienny cel (minuty)</string>
     <string name="delete_dog_title">Usuń psa</string>
-    <string name="delete_dog_confirm_message">Czy na pewno chcesz usunąć psa %1$s? Wszystkie spacery powiązane z tym psem również zostaną usunięte.</string>
+    <string name="delete_dog_confirm_message">Czy na pewno chcesz usunąć psa %1$s? Zapisane spacery pozostaną, ale %1$s zostanie z nich usunięty.</string>
+    <string name="snackbar_dog_added">Dodano psa %1$s</string>
+    <string name="snackbar_dog_updated">Zaktualizowano psa %1$s</string>
+    <string name="snackbar_dog_deleted">Usunięto psa %1$s</string>
 
-    <!-- Etykiety dla dostępności -->
+    <!-- Etykiety dostępności -->
     <string name="cd_start_walk_icon">Ikona rozpoczęcia spaceru</string>
     <string name="cd_duration_icon">Ikona czasu trwania</string>
     <string name="cd_dog_icon">Ikona psa</string>
     <string name="cd_add_dog">Ikona dodawania psa</string>
     <string name="cd_back">Ikona nawigacji wstecz</string>
 
-    <!-- Komunikaty Snackbar -->
-    <string name="snackbar_walk_started">Rozpoczynanie nowego spaceru!</string>
-    <string name="snackbar_dog_selected">Wybrano psa: %1$s</string>
-    <string name="snackbar_walk_selected">Wybrano spacer (%1$.1f km)</string>
-    <string name="snackbar_dog_added">Dodano psa %1$s</string>
-    <string name="snackbar_dog_updated">Zaktualizowano psa %1$s</string>
-    <string name="snackbar_dog_deleted">Usunięto psa %1$s</string>
-
     <!-- Spacer na żywo -->
     <string name="location_permission_needed">PawTrail potrzebuje dostępu do lokalizacji, aby rejestrować trasę i dystans spaceru.</string>
     <string name="allow_location">Zezwól na lokalizację</string>
-    <string name="waiting_for_gps">Czekanie na sygnał GPS…</string>
+    <string name="waiting_for_gps">Oczekiwanie na sygnał GPS…</string>
     <string name="gps_points_recorded">Zarejestrowane punkty GPS: %1$d</string>
-    <string name="current_position">Pozycja: %1$.5f, %2$.5f</string>
-    <string name="label_time">Czas</string>
-    <string name="label_distance">Dystans</string>
-    <string name="distance_walked">%1$.2f km</string>
+
+    <!-- Kroki (prompt 12) -->
+    <string name="steps_no_sensor">To urządzenie nie ma licznika kroków</string>
+    <string name="steps_no_permission">Zezwól na dostęp do aktywności fizycznej, aby liczyć kroki</string>
+
+    <!-- Zapisz spacer (prompt 8) -->
+    <string name="choose_dog">Z którymi psami był spacer?</string>
+    <string name="mood_question_for_dog">%1$s – jak minął spacer?</string>
+    <string name="notes_optional">Notatki (opcjonalnie)</string>
+    <string name="no_dogs_for_walk">Najpierw dodaj psa w zakładce Moje psy, aby zapisywać jego spacery.</string>
+    <string name="no_walk_to_save">Brak spaceru do zapisania. Rozpocznij spacer na ekranie głównym.</string>
+
+    <!-- Nastroje (prompt 10) -->
+    <string name="mood_happy">Wesoły</string>
+    <string name="mood_calm">Spokojny</string>
+    <string name="mood_energetic">Energiczny</string>
+    <string name="mood_playful">Skory do zabawy</string>
+    <string name="mood_social">Towarzyski</string>
+    <string name="mood_jumpy">Skaczący</string>
+    <string name="mood_barky">Szczekliwy</string>
+    <string name="mood_anxious">Niespokojny</string>
+    <string name="mood_scared">Przestraszony</string>
+    <string name="mood_aggressive">Agresywny</string>
+    <string name="mood_tired">Zmęczony</string>
+
+    <!-- Szczegóły spaceru (prompt 11) -->
+    <string name="label_dogs_moods">Psy i nastroje</string>
+    <string name="no_moods">Nie wybrano nastroju</string>
+    <string name="label_notes">Notatki</string>
+    <string name="no_route">Dla tego spaceru nie zapisano trasy GPS.</string>
+    <string name="route_start">Start</string>
+    <string name="route_end">Koniec</string>
+    <string name="cd_route_map">Mapa trasy spaceru</string>
+    <string name="delete_walk_title">Usunąć spacer?</string>
+    <string name="delete_walk_message">Ten spacer zostanie trwale usunięty.</string>
+
+    <!-- Pogoda (prompt 14) -->
+    <string name="weather_temperature">%1$.0f°C</string>
+    <string name="weather_loading">Ładowanie pogody…</string>
+    <string name="weather_unavailable">Pogoda niedostępna – dotknij, aby spróbować ponownie</string>
+    <string name="weather_source">Open-Meteo.com</string>
+    <string name="weather_clear">Bezchmurnie</string>
+    <string name="weather_partly_cloudy">Częściowe zachmurzenie</string>
+    <string name="weather_overcast">Pochmurno</string>
+    <string name="weather_fog">Mgła</string>
+    <string name="weather_drizzle">Mżawka</string>
+    <string name="weather_rain">Deszcz</string>
+    <string name="weather_snow">Śnieg</string>
+    <string name="weather_thunderstorm">Burza</string>
+    <string name="weather_unknown">Nieznana pogoda</string>
+
+    <!-- Wykres tygodniowy i kolory psów (prompt 16) -->
+    <string name="chart_title">Ten tydzień</string>
+    <string name="chart_no_dogs">Dodaj psa, aby zobaczyć wykres spacerów z tego tygodnia.</string>
+    <string name="chart_goal_hint">Słupki: minuty spaceru każdego dnia · Linia przerywana: dzienny cel</string>
+    <string name="chart_legend">%1$s (cel %2$d min)</string>
+    <string name="chart_cd_intro">Wykres minut spaceru w każdym dniu tego tygodnia, od poniedziałku do niedzieli.</string>
+    <string name="chart_cd_dog">%1$s: %2$s minut, dzienny cel %3$d minut.</string>
+    <string name="dog_chart_color">Kolor na wykresie</string>
+    <string name="color_green">Zielony</string>
+    <string name="color_blue">Niebieski</string>
+    <string name="color_orange">Pomarańczowy</string>
+    <string name="color_purple">Fioletowy</string>
+    <string name="color_pink">Różowy</string>
+    <string name="color_teal">Morski</string>
+
+    <!-- Trasy (prompt 17) -->
+    <string name="save_as_trail">Zapisz jako trasę</string>
+    <string name="saved_as_trail">Zapisano jako trasę</string>
+    <string name="trail_name">Nazwa trasy</string>
+    <string name="no_trails">Brak tras. Otwórz spacer i dotknij „Zapisz jako trasę”.</string>
+    <string name="trails_favourites">Ulubione</string>
+    <string name="trails_all">Wszystkie trasy</string>
+    <string name="trail_summary">%1$.2f km · %2$d min · zapisano %3$s</string>
+    <string name="show_route">Pokaż trasę</string>
+    <string name="hide_route">Ukryj trasę</string>
+    <string name="cd_add_favourite">Dodaj do ulubionych</string>
+    <string name="cd_remove_favourite">Usuń z ulubionych</string>
+    <string name="delete_trail_title">Usunąć trasę?</string>
+    <string name="delete_trail_message">Trasa zostanie usunięta. Oryginalny spacer pozostanie.</string>
+
+    <!-- Profil psa (prompt 19) -->
+    <string name="dog_born">%1$s · ur. %2$d</string>
+    <string name="goal_heading">Dzienny cel: %1$d min</string>
+    <string name="goal_last_7">Ostatnie 7 dni: cel osiągnięty w %1$d z 7 dni</string>
+    <string name="goal_last_30">Ostatnie 30 dni: cel osiągnięty w %1$d z 30 dni</string>
+    <string name="walk_history">Historia spacerów</string>
+    <string name="no_walks_for_dog">%1$s nie ma jeszcze żadnych spacerów.</string>
+
+    <!-- Przypomnienia o spacerach (prompt 20) -->
+    <string name="reminder_channel_name">Przypomnienia o spacerach</string>
+    <string name="reminder_channel_description">Przypomina, gdy pies nie osiągnął dziennego celu spacerów</string>
+    <string name="reminder_title">Czas na spacer?</string>
+    <string name="reminder_text">%1$s: dziś tylko %2$d z %3$d minut spaceru.</string>
+    <string name="reminder_text_none">%1$s: dziś jeszcze bez spaceru (cel: %2$d minut).</string>
 </resources>

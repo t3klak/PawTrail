@@ -303,12 +303,13 @@ fun DogFormDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val year = birthYear.toIntOrNull() ?: 2021
-                    val goal = dailyGoal.toIntOrNull() ?: 45
-                    if (name.isNotBlank()) {
-                        onSave(name, breed, year, goal, colorIndex)
-                    }
-                }
+                    // Changed in prompt 21: keep the numbers sensible (goal 1–600 min, born 1990 – this year)
+                    val thisYear = java.time.Year.now().value
+                    val year = (birthYear.toIntOrNull() ?: thisYear).coerceIn(1990, thisYear)
+                    val goal = (dailyGoal.toIntOrNull() ?: 45).coerceIn(1, 600)
+                    onSave(name.trim(), breed.trim(), year, goal, colorIndex)
+                },
+                enabled = name.isNotBlank() // Changed in prompt 21: greyed out until the dog has a name
             ) {
                 Text(text = stringResource(id = R.string.save))
             }

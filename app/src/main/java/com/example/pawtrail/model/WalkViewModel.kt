@@ -20,7 +20,6 @@ import com.example.pawtrail.data.WalkDog
 import kotlinx.coroutines.flow.Flow
 
 // The walk that has just finished on Live Walk, waiting to be saved.
-// The walk that has just finished on Live Walk, waiting to be saved.
 data class FinishedWalk(
     val startTime: Long,        // when the walk started, in milliseconds
     val durationSeconds: Long,

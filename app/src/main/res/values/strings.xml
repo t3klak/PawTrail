@@ -1,59 +1,44 @@
 <!-- Reference: GenAI see prompt 2 in report -->
+<!-- Changed in prompt 21: removed unused placeholder strings, grouped by screen, matches values-pl -->
 <resources>
     <string name="app_name">PawTrail</string>
 
     <!-- Screen titles -->
     <string name="title_walks">Walks</string>
+    <string name="title_trails">Trails</string>
     <string name="title_my_dogs">My Dogs</string>
     <string name="title_live_walk">Live Walk</string>
     <string name="title_save_walk">Save Walk</string>
     <string name="title_walk_details">Walk Details</string>
+    <string name="title_dog_profile">Dog profile</string>
 
     <!-- Buttons -->
     <string name="start_walk">Start walk</string>
     <string name="finish">Finish</string>
     <string name="save">Save</string>
     <string name="edit">Edit</string>
-    <string name="back">Back</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="add_dog">Add Dog</string>
+    <string name="discard">Discard</string>
 
-    <!-- Temp -->
-    <string name="sample_walk">Open sample walk</string>
-    <string name="wip">wip</string>
-
-    <!-- Home / Walk History -->
-    <string name="weather_summary">%1$d°C · %2$s</string>
-    <string name="weather_light_cloud">Light cloud</string>
-    <string name="weather_walk_hint">Dry for the next 2 hours – good time for a walk</string>
-    <string name="this_week_total">This week · %1$s</string>
+    <!-- Shared formats -->
     <string name="hours_minutes">%1$dh %2$02dm</string>
-    <string name="goal_label">goal %1$dm</string>
-    <string name="filter_all">All</string>
-    <string name="walk_title">%1$s · %2$s</string>
-    <string name="walk_summary">%1$.1f km · %2$d min · %3$,d steps</string>
-    <string name="today_at">Today %1$s</string>
-    <string name="yesterday_at">Yesterday %1$s</string>
-    <string name="weekly_chart_description">Minutes walked each day this week, Monday to Sunday: %1$s. Daily goal %2$d minutes.</string>
-
-    <!-- Changed in prompt 2: Hero card, stats, items, snackbars, and accessibility strings -->
-    <string name="hero_title">Ready for a walk?</string>
-    <string name="hero_subtitle">Track route, duration, distance, and mood live.</string>
-    <string name="stat_label_this_week">This Week</string>
-    <string name="stat_label_total_walks">Total Walks</string>
-    <string name="stat_label_active_dogs">Active Dogs</string>
-    <string name="stat_value_km">%1$.1f km</string>
-    <string name="dog_name_format">🐾 %1$s</string>
-    <string name="dog_daily_goal_format">%1$d min/day</string>
     <string name="duration_minutes_format">%1$d min</string>
     <string name="distance_km_format">%1$.1f km</string>
+    <string name="distance_walked">%1$.2f km</string>
+    <string name="label_time">Time</string>
+    <string name="label_distance">Distance</string>
+    <string name="label_steps">Steps</string>
+    <string name="steps_count">%1$,d</string>
+
+    <!-- Home -->
+    <string name="dog_name_format">🐾 %1$s</string>
+    <string name="dog_daily_goal_format">%1$d min/day</string>
     <string name="no_dogs_found">No dogs found</string>
     <string name="no_walks_found">No walks recorded yet</string>
     <string name="unknown_dog">Unknown Dog</string>
-    <string name="walk_id_label">Walk ID: %1$d</string>
 
-    <!-- Dogs form & delete strings -->
+    <!-- My Dogs: form and delete -->
     <string name="title_add_dog">Add New Dog</string>
     <string name="title_edit_dog">Edit Dog</string>
     <string name="dog_name">Dog Name</string>
@@ -61,7 +46,10 @@
     <string name="dog_birth_year">Birth Year</string>
     <string name="dog_daily_goal">Daily Goal (minutes)</string>
     <string name="delete_dog_title">Delete Dog</string>
-    <string name="delete_dog_confirm_message">Are you sure you want to delete %1$s? All walk records associated with this dog will also be deleted.</string>
+    <string name="delete_dog_confirm_message">Are you sure you want to delete %1$s? Saved walks are kept, but %1$s will be removed from them.</string>
+    <string name="snackbar_dog_added">Added dog %1$s</string>
+    <string name="snackbar_dog_updated">Updated dog %1$s</string>
+    <string name="snackbar_dog_deleted">Deleted dog %1$s</string>
 
     <!-- Accessibility content descriptions -->
     <string name="cd_start_walk_icon">Start walk icon</string>
@@ -70,36 +58,25 @@
     <string name="cd_add_dog">Add dog icon</string>
     <string name="cd_back">Back navigation icon</string>
 
-    <!-- Snackbar messages -->
-    <string name="snackbar_walk_started">Starting walk!</string>
-    <string name="snackbar_dog_selected">Selected dog: %1$s</string>
-    <string name="snackbar_walk_selected">Selected walk (%1$.1f km)</string>
-    <string name="snackbar_dog_added">Added dog %1$s</string>
-    <string name="snackbar_dog_updated">Updated dog %1$s</string>
-    <string name="snackbar_dog_deleted">Deleted dog %1$s</string>
-
     <!-- Live Walk -->
     <string name="location_permission_needed">PawTrail needs your location to record the walk route and distance.</string>
     <string name="allow_location">Allow location</string>
     <string name="waiting_for_gps">Waiting for GPS…</string>
     <string name="gps_points_recorded">%1$d GPS points recorded</string>
-    <string name="current_position">Position: %1$.5f, %2$.5f</string>
-    <string name="label_time">Time</string>
-    <string name="label_distance">Distance</string>
-    <string name="distance_walked">%1$.2f km</string>
+
+    <!-- Steps (prompt 12) -->
+    <string name="steps_no_sensor">This device has no step counter</string>
+    <string name="steps_no_permission">Allow physical activity access to count steps</string>
 
     <!-- Save Walk (prompt 8) -->
-    <string name="choose_dog">Which dog did you walk?</string>
+    <string name="choose_dog">Which dogs did you walk?</string>
     <string name="mood_question_for_dog">How was %1$s\'s walk?</string>
-    <string name="mood_happy">Happy</string>
-    <string name="mood_ok">OK</string>
-    <string name="mood_tired">Tired</string>
     <string name="notes_optional">Notes (optional)</string>
-    <string name="discard">Discard</string>
     <string name="no_dogs_for_walk">Add a dog in My Dogs first, then you can save walks for it.</string>
     <string name="no_walk_to_save">No walk to save. Start a walk from the home screen.</string>
 
     <!-- Mood labels (prompt 10) -->
+    <string name="mood_happy">Happy</string>
     <string name="mood_calm">Calm</string>
     <string name="mood_energetic">Energetic</string>
     <string name="mood_playful">Playful</string>
@@ -109,6 +86,7 @@
     <string name="mood_anxious">Anxious</string>
     <string name="mood_scared">Scared</string>
     <string name="mood_aggressive">Aggressive</string>
+    <string name="mood_tired">Tired</string>
 
     <!-- Walk Details (prompt 11) -->
     <string name="label_dogs_moods">Dogs and moods</string>
@@ -121,11 +99,6 @@
     <string name="delete_walk_title">Delete walk?</string>
     <string name="delete_walk_message">This walk will be permanently deleted.</string>
 
-    <!-- Steps (prompt 12) -->
-    <string name="label_steps">Steps</string>
-    <string name="steps_count">%1$,d</string>
-    <string name="steps_no_sensor">This device has no step counter</string>
-    <string name="steps_no_permission">Allow physical activity access to count steps</string>
     <!-- Weather (prompt 14) -->
     <string name="weather_temperature">%1$.0f°C</string>
     <string name="weather_loading">Loading weather…</string>
@@ -140,6 +113,7 @@
     <string name="weather_snow">Snow</string>
     <string name="weather_thunderstorm">Thunderstorm</string>
     <string name="weather_unknown">Unknown weather</string>
+
     <!-- Weekly chart and dog colours (prompt 16) -->
     <string name="chart_title">This week</string>
     <string name="chart_no_dogs">Add a dog to see this week\'s walking chart.</string>
@@ -154,8 +128,8 @@
     <string name="color_purple">Purple</string>
     <string name="color_pink">Pink</string>
     <string name="color_teal">Teal</string>
+
     <!-- Trails (prompt 17) -->
-    <string name="title_trails">Trails</string>
     <string name="save_as_trail">Save as trail</string>
     <string name="saved_as_trail">Saved as a trail</string>
     <string name="trail_name">Trail name</string>
@@ -169,14 +143,15 @@
     <string name="cd_remove_favourite">Remove from favourites</string>
     <string name="delete_trail_title">Delete trail?</string>
     <string name="delete_trail_message">The trail will be removed. The original walk is kept.</string>
+
     <!-- Dog profile (prompt 19) -->
-    <string name="title_dog_profile">Dog profile</string>
     <string name="dog_born">%1$s · born %2$d</string>
     <string name="goal_heading">Daily goal: %1$d min</string>
     <string name="goal_last_7">Last 7 days: goal met on %1$d of 7 days</string>
     <string name="goal_last_30">Last 30 days: goal met on %1$d of 30 days</string>
     <string name="walk_history">Walk history</string>
     <string name="no_walks_for_dog">%1$s has no walks yet.</string>
+
     <!-- Walk reminders (prompt 20) -->
     <string name="reminder_channel_name">Walk reminders</string>
     <string name="reminder_channel_description">Reminds you when a dog hasn\'t reached its daily walking goal</string>
