@@ -98,4 +98,15 @@
     <string name="discard">Discard</string>
     <string name="no_dogs_for_walk">Add a dog in My Dogs first, then you can save walks for it.</string>
     <string name="no_walk_to_save">No walk to save. Start a walk from the home screen.</string>
+
+    <!-- Mood labels (prompt 10) -->
+    <string name="mood_calm">Calm</string>
+    <string name="mood_energetic">Energetic</string>
+    <string name="mood_playful">Playful</string>
+    <string name="mood_social">Social</string>
+    <string name="mood_jumpy">Jumpy</string>
+    <string name="mood_barky">Barky</string>
+    <string name="mood_anxious">Anxious</string>
+    <string name="mood_scared">Scared</string>
+    <string name="mood_aggressive">Aggressive</string>
 </resources>

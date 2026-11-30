@@ -35,16 +35,32 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pawtrail.R
 import com.example.pawtrail.model.WalkViewModel
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 
-// The three moods: the stored value stays in English, only the chip label is translated.
+// Changed in prompt 10: more mood labels. The stored value stays in English;
+// only the label shown on the chip is translated.
 private val moodOptions = listOf(
     "Happy" to R.string.mood_happy,
-    "OK" to R.string.mood_ok,
+    "Calm" to R.string.mood_calm,
+    "Energetic" to R.string.mood_energetic,
+    "Playful" to R.string.mood_playful,
+    "Social" to R.string.mood_social,
+    "Jumpy" to R.string.mood_jumpy,
+    "Barky" to R.string.mood_barky,
+    "Anxious" to R.string.mood_anxious,
+    "Scared" to R.string.mood_scared,
+    "Aggressive" to R.string.mood_aggressive,
     "Tired" to R.string.mood_tired
 )
 
 // Save Walk: the input screen shown after Finish on Live Walk.
 // Changed in prompt 9: several dogs can be chosen, and each chosen dog gets its own mood question.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SaveWalkScreen(
     viewModel: WalkViewModel,
@@ -148,12 +164,21 @@ fun SaveWalkScreen(
                         text = stringResource(R.string.mood_question_for_dog, dog.name),
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Changed in prompt 10: labels wrap onto several lines; tap any that fit
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         moodOptions.forEach { (value, label) ->
+                            val selected = value in dogMoods[dog.dogId].orEmpty()
                             FilterChip(
-                                selected = dogMoods[dog.dogId] == value,
-                                onClick = { viewModel.setMood(dog.dogId, value) },
-                                label = { Text(stringResource(label)) }
+                                selected = selected,
+                                onClick = { viewModel.toggleMood(dog.dogId, value) },
+                                label = { Text(stringResource(label)) },
+                                // A tick on chosen labels, so it's clear more than one can be picked
+                                leadingIcon = if (selected) {
+                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                                } else null
                             )
                         }
                     }

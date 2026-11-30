@@ -1,4 +1,5 @@
 // Reference: GenAI see prompt 8 and prompt 9 in report
+// Reference: GenAI see prompt 10 in report
 package com.example.pawtrail.model
 
 import androidx.lifecycle.ViewModel
@@ -40,8 +41,10 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
 
     // Prompt 9: the dogs chosen for this walk and each one's mood, e.g. {1 → "Happy", 2 → "Tired"}.
     // A dog is "selected" if it is in this map.
-    private val _dogMoods = MutableStateFlow<Map<Int, String>>(emptyMap())
-    val dogMoods: StateFlow<Map<Int, String>> = _dogMoods.asStateFlow()
+    // Changed in prompt 10: each chosen dog has a set of mood labels, e.g. {1 → {"Happy", "Barky"}}.
+    // A dog is "selected" if it is in this map (its set can be empty).
+    private val _dogMoods = MutableStateFlow<Map<Int, Set<String>>>(emptyMap())
+    val dogMoods: StateFlow<Map<Int, Set<String>>> = _dogMoods.asStateFlow()
 
     // Called by Live Walk when Finish is pressed: keep the walk's numbers until it's saved.
     fun finishWalk(durationSeconds: Long, distanceMeters: Double, route: String) {
@@ -54,15 +57,17 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
         _dogMoods.value = emptyMap() // start with no dogs chosen
     }
 
-    // Prompt 9: tap a dog chip → add it (mood starts as "Happy") or remove it if already chosen.
+    // Tap a dog chip → add it (with no moods yet) or remove it if already chosen.
     fun toggleDog(dogId: Int) {
         val current = _dogMoods.value
-        _dogMoods.value = if (dogId in current) current - dogId else current + (dogId to "Happy")
+        _dogMoods.value = if (dogId in current) current - dogId else current + (dogId to emptySet())
     }
 
-    // Prompt 9: change one dog's mood.
-    fun setMood(dogId: Int, mood: String) {
-        _dogMoods.value = _dogMoods.value + (dogId to mood)
+    // Changed in prompt 10: tap a mood label → add it to that dog's moods, or remove it if already there.
+    fun toggleMood(dogId: Int, mood: String) {
+        val moods = _dogMoods.value[dogId] ?: return
+        val newMoods = if (mood in moods) moods - mood else moods + mood
+        _dogMoods.value = _dogMoods.value + (dogId to newMoods)
     }
 
     // INSERT: save the walk plus one walk_dogs row per chosen dog, then clear everything.
@@ -80,7 +85,8 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
                     route = walk.route,
                     notes = notes.trim()
                 ),
-                dogMoods
+                // Prompt 10: store each dog's moods as text, e.g. "Happy,Barky"
+                dogMoods.mapValues { (_, moods) -> moods.joinToString(",") }
             )
             _finishedWalk.value = null
             _dogMoods.value = emptyMap()
