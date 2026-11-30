@@ -154,4 +154,19 @@
     <string name="color_purple">Purple</string>
     <string name="color_pink">Pink</string>
     <string name="color_teal">Teal</string>
+    <!-- Trails (prompt 17) -->
+    <string name="title_trails">Trails</string>
+    <string name="save_as_trail">Save as trail</string>
+    <string name="saved_as_trail">Saved as a trail</string>
+    <string name="trail_name">Trail name</string>
+    <string name="no_trails">No trails yet. Open a walk and tap \"Save as trail\".</string>
+    <string name="trails_favourites">Favourites</string>
+    <string name="trails_all">All trails</string>
+    <string name="trail_summary">%1$.2f km · %2$d min · saved %3$s</string>
+    <string name="show_route">Show route</string>
+    <string name="hide_route">Hide route</string>
+    <string name="cd_add_favourite">Add to favourites</string>
+    <string name="cd_remove_favourite">Remove from favourites</string>
+    <string name="delete_trail_title">Delete trail?</string>
+    <string name="delete_trail_message">The trail will be removed. The original walk is kept.</string>
 </resources>

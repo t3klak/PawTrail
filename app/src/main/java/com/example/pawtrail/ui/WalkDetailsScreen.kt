@@ -50,6 +50,12 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.example.pawtrail.data.Walk
 
 // Walk Details: shows one saved walk (READ), and lets the user edit (UPDATE) or delete (DELETE) it.
 @OptIn(ExperimentalLayoutApi::class)
@@ -57,6 +63,8 @@ import com.google.maps.android.compose.rememberCameraPositionState
 fun WalkDetailsScreen(
     walkId: Int,
     viewModel: WalkViewModel,
+    isSavedAsTrail: Boolean,                     // Prompt 17
+    onSaveAsTrail: (Walk, String) -> Unit,       // Prompt 17
     onDeleted: () -> Unit
 ) {
     // READ: this walk, its dog links and all dogs (for names). remember(walkId) creates the Flow once.
@@ -66,6 +74,10 @@ fun WalkDetailsScreen(
 
     var editing by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Prompt 17: the "Save as trail" name dialog
+    var showTrailDialog by rememberSaveable { mutableStateOf(false) }
+    var trailName by rememberSaveable { mutableStateOf("") }
 
     // The edit form's values, filled in from the saved walk when Edit is pressed
     var editMoods by remember { mutableStateOf<Map<Int, Set<String>>>(emptyMap()) }
@@ -213,6 +225,22 @@ fun WalkDetailsScreen(
                 }
             }
 
+            // Prompt 17: save this walk's route as a trail (only if it has a route)
+            if (parseRoute(current.route).isNotEmpty()) {
+                OutlinedButton(
+                    onClick = {
+                        trailName = ""
+                        showTrailDialog = true
+                    },
+                    enabled = !isSavedAsTrail, // already saved → greyed out
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    androidx.compose.material3.Icon(painterResource(R.drawable.ic_trail), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (isSavedAsTrail) R.string.saved_as_trail else R.string.save_as_trail))
+                }
+            }
+
             // Delete or Edit
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(
@@ -254,6 +282,39 @@ fun WalkDetailsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
+
+    // Prompt 17: Save as trail dialog
+    if (showTrailDialog) {
+        AlertDialog(
+            onDismissRequest = { showTrailDialog = false },
+            title = { Text(stringResource(R.string.save_as_trail)) },
+            text = {
+                OutlinedTextField(
+                    value = trailName,
+                    onValueChange = { trailName = it },
+                    label = { Text(stringResource(R.string.trail_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showTrailDialog = false
+                        onSaveAsTrail(current, trailName.ifBlank { "Trail" })
+                    },
+                    enabled = trailName.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTrailDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }

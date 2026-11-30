@@ -9,11 +9,13 @@ import androidx.activity.viewModels
 import androidx.room.Room
 import com.example.pawtrail.data.AppDatabase
 import com.example.pawtrail.data.MIGRATION_2_3
-import com.example.pawtrail.model.HomeViewModel
-import com.example.pawtrail.navigation.PawTrailApp
+import com.example.pawtrail.data.MIGRATION_3_4
 import com.example.pawtrail.model.DogsViewModel
-import com.example.pawtrail.ui.theme.PawTrailTheme
+import com.example.pawtrail.model.HomeViewModel
+import com.example.pawtrail.model.TrailsViewModel
 import com.example.pawtrail.model.WalkViewModel
+import com.example.pawtrail.navigation.PawTrailApp
+import com.example.pawtrail.ui.theme.PawTrailTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -24,8 +26,10 @@ class MainActivity : ComponentActivity() {
             AppDatabase::class.java,
             "pawtrail_database"
         )
-            .addMigrations(MIGRATION_2_3) // Prompt 16: keep existing data when going to version 3
-            .fallbackToDestructiveMigration(dropAllTables = true) // Prompt 9: rebuild the database when the version changes
+            // Prompt 16 + 17: upgrade older databases step by step (2 → 3 → 4), keeping existing data
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+            // Prompt 9: only used if there's no migration path (e.g. a version 1 database)
+            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }
 
@@ -42,6 +46,11 @@ class MainActivity : ComponentActivity() {
         WalkViewModel.factory(database.walkDao(), database.dogDao())
     }
 
+    // Prompt 17: ViewModel for the Trails tab
+    private val trailsViewModel: TrailsViewModel by viewModels {
+        TrailsViewModel.factory(database.trailDao())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -51,7 +60,8 @@ class MainActivity : ComponentActivity() {
                 PawTrailApp(
                     homeViewModel = homeViewModel,
                     dogsViewModel = dogsViewModel,
-                    walkViewModel = walkViewModel // Prompt 8
+                    walkViewModel = walkViewModel,    // Prompt 8
+                    trailsViewModel = trailsViewModel // Prompt 17
                 )
             }
         }
