@@ -158,8 +158,8 @@ fun PawTrailApp(
             }
             // Changed in prompt 8: Finish hands the walk to WalkViewModel and opens Save Walk.
             composable(Screen.LiveWalk.route) {
-                LiveWalkScreen(onFinishWalk = { seconds, meters, route ->
-                    walkViewModel.finishWalk(seconds, meters, route)
+                LiveWalkScreen(onFinishWalk = { seconds, meters, route, steps ->
+                    walkViewModel.finishWalk(seconds, meters, route, steps)
                     navController.navigate(Screen.SaveWalk.createRoute(-1)) {
                         // Remove Live Walk from the history, so Back from Save Walk goes home
                         popUpTo(Screen.LiveWalk.route) { inclusive = true }

@@ -55,6 +55,15 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.delay
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.runtime.mutableIntStateOf
+import com.example.pawtrail.sensors.RegisterSensors
+import com.example.pawtrail.sensors.STEP_PERMISSIONS
+import com.example.pawtrail.sensors.hasStepPermission
 
 // Live Walk: records the walk's route from live GPS updates (Week 11 Location lab, Example 1),
 // shows it on a Google Map with a Polyline (Week 11 Location lab, Example 2),
@@ -68,7 +77,8 @@ import kotlinx.coroutines.delay
 @SuppressLint("MissingPermission") // we always check permission before requesting updates
 @Composable
 // Changed in prompt 8: Finish now passes the walk's time, distance and route out to be saved.
-fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double, route: String) -> Unit) {
+// Changed in prompt 12: Finish also passes out the steps.
+fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double, route: String, steps: Int) -> Unit) {
     val context = LocalContext.current
 
     // The client that talks to GPS / Wi-Fi / cell towers for us (created once). From the lab.
@@ -86,16 +96,47 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
     // Seconds since the walk started.
     var elapsedSeconds by remember { mutableLongStateOf(0L) }
 
-    // Shows Android's "Allow location?" popup and receives the answer. From the lab.
+    // Prompt 12: step counting (Week 10 Sensors lab)
+    var hasStepPermission by remember { mutableStateOf(context.hasStepPermission()) }
+    var steps by remember { mutableIntStateOf(0) }
+    // The phone's total step count when this walk started (the sensor counts since the phone was switched on)
+    var stepBaseline by remember { mutableStateOf<Float?>(null) }
+
+    val sensorManager = remember(context) { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    val stepSensor = remember(sensorManager) { sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) } // null if the phone has none
+
+    // Runs each time the step count changes: steps on this walk = latest total − total at the start
+    val stepListener = remember {
+        object : SensorEventListener {
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+            override fun onSensorChanged(event: SensorEvent) {
+                val total = event.values[0]
+                val baseline = stepBaseline ?: total.also { stepBaseline = it }
+                steps = (total - baseline).toInt()
+            }
+        }
+    }
+
+    // Listen only when we have permission (empty list = listen to nothing)
+    val stepSensors = remember(hasStepPermission, stepSensor) {
+        if (hasStepPermission) listOf(stepSensor) else emptyList()
+    }
+    RegisterSensors(sensorManager, stepSensors, stepListener)
+
+    // Shows Android's permission popups and receives the answers. From the lab.
+    // Changed in prompt 12: asks for location and physical activity together, then checks each one.
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        hasPermission = result.values.any { it }
+    ) {
+        hasPermission = context.hasLocationPermission()
+        hasStepPermission = context.hasStepPermission()
     }
 
     // Ask straight away when the screen opens, if not already allowed.
     LaunchedEffect(Unit) {
-        if (!hasPermission) permissionLauncher.launch(LOCATION_PERMISSIONS)
+        if (!hasPermission || !hasStepPermission) {
+            permissionLauncher.launch(LOCATION_PERMISSIONS + STEP_PERMISSIONS)
+        }
     }
 
     // How often we want updates: every 5 seconds, high accuracy. From the lab.
@@ -186,6 +227,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
             }
         } else {
             // Live Walk Stats Card Header
+            // Changed in prompt 12: added Steps in the middle; numbers one size smaller so three fit
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -200,34 +242,36 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.label_time),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = stringResource(R.string.label_distance),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(R.string.distance_walked, distanceMeters / 1000),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    LiveStat(
+                        label = stringResource(R.string.label_time),
+                        value = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
+                        alignment = Alignment.Start
+                    )
+                    LiveStat(
+                        label = stringResource(R.string.label_steps),
+                        value = if (stepSensor != null && hasStepPermission) stringResource(R.string.steps_count, steps) else "–",
+                        alignment = Alignment.CenterHorizontally
+                    )
+                    LiveStat(
+                        label = stringResource(R.string.label_distance),
+                        value = stringResource(R.string.distance_walked, distanceMeters / 1000),
+                        alignment = Alignment.End
+                    )
                 }
+            }
+
+            // Prompt 12: explain why steps show "–"
+            when {
+                stepSensor == null -> Text(
+                    stringResource(R.string.steps_no_sensor),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                !hasStepPermission -> Text(
+                    stringResource(R.string.steps_no_permission),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
 
             // GPS points recorded so far (useful when testing)
@@ -301,7 +345,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
             onClick = {
                 // Turn the GPS points into text ("lat,lng;lat,lng;...") so they can be stored.
                 val routeText = routePoints.joinToString(";") { "${it.latitude},${it.longitude}" }
-                onFinishWalk(elapsedSeconds, distanceMeters, routeText)
+                onFinishWalk(elapsedSeconds, distanceMeters, routeText, steps)
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -309,3 +353,22 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
         }
     }
 }
+
+// Prompt 12: one stat in a stats card (a small label with a big number under it).
+@Composable
+fun LiveStat(label: String, value: String, alignment: Alignment.Horizontal) {
+    Column(horizontalAlignment = alignment) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+

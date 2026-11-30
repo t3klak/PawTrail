@@ -102,7 +102,8 @@ fun WalkDetailsScreen(
             )
         }
 
-        // Time and distance (as recorded by GPS, not editable)
+        // Time, steps and distance (as recorded, not editable)
+        // Changed in prompt 12: added Steps, using the same LiveStat helper as Live Walk
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -114,24 +115,21 @@ fun WalkDetailsScreen(
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text(stringResource(R.string.label_time), style = MaterialTheme.typography.labelMedium)
-                    Text(
-                        text = stringResource(R.string.duration_minutes_format, current.durationMinutes),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(stringResource(R.string.label_distance), style = MaterialTheme.typography.labelMedium)
-                    Text(
-                        text = stringResource(R.string.distance_walked, current.distanceKm),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                LiveStat(
+                    label = stringResource(R.string.label_time),
+                    value = stringResource(R.string.duration_minutes_format, current.durationMinutes),
+                    alignment = Alignment.Start
+                )
+                LiveStat(
+                    label = stringResource(R.string.label_steps),
+                    value = stringResource(R.string.steps_count, current.steps),
+                    alignment = Alignment.CenterHorizontally
+                )
+                LiveStat(
+                    label = stringResource(R.string.label_distance),
+                    value = stringResource(R.string.distance_walked, current.distanceKm),
+                    alignment = Alignment.End
+                )
             }
         }
 

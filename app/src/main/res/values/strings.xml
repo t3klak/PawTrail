@@ -120,4 +120,10 @@
     <string name="cd_route_map">Map of the walk route</string>
     <string name="delete_walk_title">Delete walk?</string>
     <string name="delete_walk_message">This walk will be permanently deleted.</string>
+
+    <!-- Steps (prompt 12) -->
+    <string name="label_steps">Steps</string>
+    <string name="steps_count">%1$,d</string>
+    <string name="steps_no_sensor">This device has no step counter</string>
+    <string name="steps_no_permission">Allow physical activity access to count steps</string>
 </resources>

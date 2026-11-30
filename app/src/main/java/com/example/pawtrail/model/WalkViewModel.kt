@@ -23,7 +23,8 @@ data class FinishedWalk(
     val startTime: Long,        // when the walk started, in milliseconds
     val durationSeconds: Long,
     val distanceMeters: Double,
-    val route: String           // the GPS points as text: "lat,lng;lat,lng;..."
+    val route: String,          // the GPS points as text: "lat,lng;lat,lng;..."
+    val steps: Int              // Prompt 12: steps counted on the walk
 )
 
 // Based on NoteViewModel from the Week 8 lab.
@@ -49,12 +50,13 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
     val dogMoods: StateFlow<Map<Int, Set<String>>> = _dogMoods.asStateFlow()
 
     // Called by Live Walk when Finish is pressed: keep the walk's numbers until it's saved.
-    fun finishWalk(durationSeconds: Long, distanceMeters: Double, route: String) {
+    fun finishWalk(durationSeconds: Long, distanceMeters: Double, route: String, steps: Int) {
         _finishedWalk.value = FinishedWalk(
             startTime = System.currentTimeMillis() - durationSeconds * 1000,
             durationSeconds = durationSeconds,
             distanceMeters = distanceMeters,
-            route = route
+            route = route,
+            steps = steps
         )
         _dogMoods.value = emptyMap() // start with no dogs chosen
     }
@@ -83,7 +85,7 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
                     date = walk.startTime,
                     durationMinutes = ((walk.durationSeconds + 30) / 60).toInt(), // nearest minute
                     distanceKm = walk.distanceMeters / 1000,
-                    steps = 0, // filled in once the step counter is added
+                    steps = walk.steps, // Prompt 12: from the step counter
                     route = walk.route,
                     notes = notes.trim()
                 ),
