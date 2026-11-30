@@ -29,6 +29,10 @@ interface WalkDao {
     @Query("SELECT * FROM walk_dogs WHERE walkId = :walkId")
     fun getDogsForWalk(walkId: Int): Flow<List<WalkDog>>
 
+    // Prompt 19: this dog's rows in walk_dogs (gives its mood on each walk)
+    @Query("SELECT * FROM walk_dogs WHERE dogId = :dogId")
+    fun getWalkDogsForDog(dogId: Int): Flow<List<WalkDog>>
+
     // Prompt 11: remove a walk's dog links (used when editing)
     @Query("DELETE FROM walk_dogs WHERE walkId = :walkId")
     suspend fun deleteWalkDogs(walkId: Int)

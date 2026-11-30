@@ -1,6 +1,6 @@
 // Reference: GenAI see prompt 2 in report
 package com.example.pawtrail.navigation
-
+import com.example.pawtrail.ui.DogProfileScreen
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,6 +44,10 @@ sealed class Screen(val route: String) {
     object Trails : Screen("trails") // Prompt 17
     object Dogs : Screen("dogs")
     object LiveWalk : Screen("live_walk")
+
+    object DogProfile : Screen("dog_profile/{dogId}") { // Prompt 19
+        fun createRoute(dogId: Int) = "dog_profile/$dogId"
+    }
     object SaveWalk : Screen("save_walk/{walkId}") {
         fun createRoute(walkId: Int) = "save_walk/$walkId"
     }
@@ -81,6 +85,7 @@ fun PawTrailApp(
                         currentRoute == Screen.LiveWalk.route -> R.string.title_live_walk
                         currentRoute?.startsWith("save_walk") == true -> R.string.title_save_walk
                         currentRoute?.startsWith("walk_details") == true -> R.string.title_walk_details
+                        currentRoute?.startsWith("dog_profile") == true -> R.string.title_dog_profile // Prompt 19
                         else -> R.string.app_name
                     }
                     Text(
@@ -180,7 +185,8 @@ fun PawTrailApp(
                     viewModel = homeViewModel,
                     onStartWalkClick = { navController.navigate(Screen.LiveWalk.route) },
                     onWalkClick = { walkId -> navController.navigate(Screen.WalkDetails.createRoute(walkId)) },
-                    onDogClick = { _ -> navController.navigate(Screen.Dogs.route) }
+                    // Changed in prompt 19: open the dog's profile (was: jump to My Dogs)
+                    onDogClick = { dogId -> navController.navigate(Screen.DogProfile.createRoute(dogId)) }
                 )
             }
             // Prompt 17
@@ -201,18 +207,6 @@ fun PawTrailApp(
                 })
             }
             composable(
-                route = Screen.SaveWalk.route,
-                arguments = listOf(navArgument("walkId") { type = NavType.IntType })
-            ) {
-                // Changed in prompt 8: real Save Walk screen. walkId -1 = a new walk
-                // (kept in the route so editing an existing walk can be added later).
-                SaveWalkScreen(
-                    viewModel = walkViewModel,
-                    onSaved = { navController.popBackStack() },
-                    onDiscard = { navController.popBackStack() }
-                )
-            }
-            composable(
                 route = Screen.WalkDetails.route,
                 arguments = listOf(navArgument("walkId") { type = NavType.IntType })
             ) { backStackEntry ->
@@ -228,6 +222,18 @@ fun PawTrailApp(
                     isSavedAsTrail = isSavedAsTrail,
                     onSaveAsTrail = { walk, name -> trailsViewModel.saveWalkAsTrail(walk, name) },
                     onDeleted = { navController.popBackStack() }
+                )
+            }
+            // Prompt 19: Dog Profile (its own route, next to the others, not inside Walk Details)
+            composable(
+                route = Screen.DogProfile.route,
+                arguments = listOf(navArgument("dogId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val dogId = backStackEntry.arguments?.getInt("dogId") ?: -1
+                DogProfileScreen(
+                    dogId = dogId,
+                    viewModel = dogsViewModel,
+                    onWalkClick = { walkId -> navController.navigate(Screen.WalkDetails.createRoute(walkId)) }
                 )
             }
         }

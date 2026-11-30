@@ -9,6 +9,7 @@ interface DogDao {
     @Query("SELECT * FROM dogs ORDER BY name")
     fun getAll(): Flow<List<Dog>>
 
+    // Prompt 19: one dog, for its profile (live: updates if the dog is edited)
     @Query("SELECT * FROM dogs WHERE dogId = :id")
     fun getById(id: Int): Flow<Dog?>
 
