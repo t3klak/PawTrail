@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.example.pawtrail.data.WalkDog
+import kotlinx.coroutines.flow.Flow
 
 // The walk that has just finished on Live Walk, waiting to be saved.
 data class FinishedWalk(
@@ -97,6 +99,25 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
     fun discardWalk() {
         _finishedWalk.value = null
         _dogMoods.value = emptyMap()
+    }
+    // Prompt 11 READ: one walk and its dogs, for Walk Details (live Flows from Room)
+    fun getWalk(walkId: Int): Flow<Walk?> = walkDao.getById(walkId)
+    fun getWalkDogs(walkId: Int): Flow<List<WalkDog>> = walkDao.getDogsForWalk(walkId)
+
+    // Prompt 11 UPDATE: save the edited dogs, moods and notes. Time, distance and route stay as recorded.
+    fun updateWalk(walk: Walk, notes: String, dogMoods: Map<Int, Set<String>>) {
+        if (dogMoods.isEmpty()) return // a walk must have at least one dog
+        viewModelScope.launch {
+            walkDao.updateWalkWithDogs(
+                walk.copy(notes = notes.trim()),
+                dogMoods.mapValues { (_, moods) -> moods.joinToString(",") }
+            )
+        }
+    }
+
+    // Prompt 11 DELETE: remove the walk (CASCADE removes its walk_dogs rows too)
+    fun deleteWalk(walk: Walk) {
+        viewModelScope.launch { walkDao.delete(walk) }
     }
 
     // Tells Android how to create this ViewModel with the DAOs it needs (same as the lab).

@@ -44,19 +44,6 @@ import androidx.compose.material3.Icon
 
 // Changed in prompt 10: more mood labels. The stored value stays in English;
 // only the label shown on the chip is translated.
-private val moodOptions = listOf(
-    "Happy" to R.string.mood_happy,
-    "Calm" to R.string.mood_calm,
-    "Energetic" to R.string.mood_energetic,
-    "Playful" to R.string.mood_playful,
-    "Social" to R.string.mood_social,
-    "Jumpy" to R.string.mood_jumpy,
-    "Barky" to R.string.mood_barky,
-    "Anxious" to R.string.mood_anxious,
-    "Scared" to R.string.mood_scared,
-    "Aggressive" to R.string.mood_aggressive,
-    "Tired" to R.string.mood_tired
-)
 
 // Save Walk: the input screen shown after Finish on Live Walk.
 // Changed in prompt 9: several dogs can be chosen, and each chosen dog gets its own mood question.
@@ -131,24 +118,13 @@ fun SaveWalkScreen(
             }
         }
 
-        // Which dogs: one chip per dog, tap to select or unselect (several allowed)
-        Text(stringResource(R.string.choose_dog), style = MaterialTheme.typography.titleMedium)
-        if (dogs.isEmpty()) {
-            Text(stringResource(R.string.no_dogs_for_walk), color = MaterialTheme.colorScheme.error)
-        } else {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                dogs.forEach { dog ->
-                    FilterChip(
-                        selected = dog.dogId in dogMoods,
-                        onClick = { viewModel.toggleDog(dog.dogId) },
-                        label = { Text(dog.name) }
-                    )
-                }
-            }
-        }
+        // Changed in prompt 11: dog chips and mood cards moved into the shared DogMoodPicker
+        DogMoodPicker(
+            dogs = dogs,
+            dogMoods = dogMoods,
+            onToggleDog = { dogId -> viewModel.toggleDog(dogId) },
+            onToggleMood = { dogId, mood -> viewModel.toggleMood(dogId, mood) }
+        )
 
         // One mood card per chosen dog: "How was Rex's walk?"
         dogs.filter { it.dogId in dogMoods }.forEach { dog ->

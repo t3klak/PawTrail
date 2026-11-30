@@ -183,7 +183,12 @@ fun PawTrailApp(
                 arguments = listOf(navArgument("walkId") { type = NavType.IntType })
             ) { backStackEntry ->
                 val walkId = backStackEntry.arguments?.getInt("walkId") ?: -1
-                WalkDetailsScreen(walkId = walkId)
+                // Changed in prompt 11: real Walk Details screen (view, edit, delete)
+                WalkDetailsScreen(
+                    walkId = walkId,
+                    viewModel = walkViewModel,
+                    onDeleted = { navController.popBackStack() }
+                )
             }
         }
     }

@@ -25,12 +25,28 @@ interface WalkDao {
     @Query("SELECT * FROM walk_dogs")
     fun getAllWalkDogs(): Flow<List<WalkDog>>
 
+    // Prompt 11: the dogs (and their moods) on one walk, for Walk Details
+    @Query("SELECT * FROM walk_dogs WHERE walkId = :walkId")
+    fun getDogsForWalk(walkId: Int): Flow<List<WalkDog>>
+
+    // Prompt 11: remove a walk's dog links (used when editing)
+    @Query("DELETE FROM walk_dogs WHERE walkId = :walkId")
+    suspend fun deleteWalkDogs(walkId: Int)
+
     // Changed in prompt 9: returns the new walk's id, needed for the walk_dogs rows
     @Insert
     suspend fun insert(walk: Walk): Long
 
     @Insert
     suspend fun insertWalkDogs(walkDogs: List<WalkDog>)
+    // Prompt 11: UPDATE a walk and replace its dogs/moods, all or nothing.
+    // Easiest way to change the dogs: delete the old links, insert the new ones.
+    @Transaction
+    suspend fun updateWalkWithDogs(walk: Walk, dogMoods: Map<Int, String>) {
+        update(walk)
+        deleteWalkDogs(walk.walkId)
+        insertWalkDogs(dogMoods.map { (dogId, mood) -> WalkDog(walk.walkId, dogId, mood) })
+    }
 
     // Prompt 9: saves the walk and one walk_dogs row per dog together.
     // @Transaction = all or nothing: if something fails, nothing is half-saved.

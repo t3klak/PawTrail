@@ -109,4 +109,15 @@
     <string name="mood_anxious">Anxious</string>
     <string name="mood_scared">Scared</string>
     <string name="mood_aggressive">Aggressive</string>
+
+    <!-- Walk Details (prompt 11) -->
+    <string name="label_dogs_moods">Dogs and moods</string>
+    <string name="no_moods">No moods picked</string>
+    <string name="label_notes">Notes</string>
+    <string name="no_route">No GPS route was recorded for this walk.</string>
+    <string name="route_start">Start</string>
+    <string name="route_end">End</string>
+    <string name="cd_route_map">Map of the walk route</string>
+    <string name="delete_walk_title">Delete walk?</string>
+    <string name="delete_walk_message">This walk will be permanently deleted.</string>
 </resources>
