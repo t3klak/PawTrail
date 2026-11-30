@@ -32,6 +32,10 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.model.LatLng
+import android.location.Location
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import kotlinx.coroutines.delay
 
 // Live Walk: records the walk's route from live GPS updates.
 // The location code is adapted from the Week 11 Location lab, Example 1 ("Where am I?").
@@ -49,6 +53,12 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
     // Every GPS point recorded during this walk: this is the route.
     // A "state list", so the screen redraws each time a point is added.
     val routePoints = remember { mutableStateListOf<LatLng>() }
+
+    // Total distance walked so far, in metres.
+    var distanceMeters by remember { mutableDoubleStateOf(0.0) }
+
+    // Seconds since the walk started.
+    var elapsedSeconds by remember { mutableLongStateOf(0L) }
 
     // Shows Android's "Allow location?" popup and receives the answer. From the lab.
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -69,13 +79,26 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
             .build()
     }
 
-    // Runs each time a new location arrives: add it to the route.
-    // Changed from the lab: instead of showing one position, we keep every point.
+    // Runs each time a new location arrives: add it to the route and add up the distance.
+    // Changed from the lab: we keep every point, and measure the gap to the previous one.
     val locationCallback = remember {
         object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 val loc = result.lastLocation ?: return
-                routePoints.add(LatLng(loc.latitude, loc.longitude))
+                val newPoint = LatLng(loc.latitude, loc.longitude)
+
+                // Distance from the previous point, using Location.distanceBetween (Lab 11, Example 2).
+                routePoints.lastOrNull()?.let { previous ->
+                    val gap = FloatArray(1)
+                    Location.distanceBetween(
+                        previous.latitude, previous.longitude,
+                        newPoint.latitude, newPoint.longitude,
+                        gap
+                    )
+                    if (gap[0] >= 3f) distanceMeters += gap[0]
+                }
+
+                routePoints.add(newPoint)
             }
         }
     }
@@ -88,7 +111,15 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
         onStopOrDispose { fusedClient.removeLocationUpdates(locationCallback) }
     }
 
-    // ----- UI (temporary: the map, timer and distance come next) -----
+    // Timer: add one second, every second, while this screen is open.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000)
+            elapsedSeconds++
+        }
+    }
+
+    // ----- UI (temporary layout: the map comes next) -----
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -101,12 +132,20 @@ fun LiveWalkScreen(onFinishWalk: () -> Unit) {
                 Text(stringResource(R.string.allow_location))
             }
         } else {
-            val last = routePoints.lastOrNull()
+            // Big timer, mm:ss
+            Text(stringResource(R.string.label_time), style = MaterialTheme.typography.labelLarge)
             Text(
-                text = if (last == null) stringResource(R.string.waiting_for_gps)
-                else stringResource(R.string.current_position, last.latitude, last.longitude),
-                style = MaterialTheme.typography.titleMedium
+                text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
+                style = MaterialTheme.typography.displayMedium
             )
+
+            Text(stringResource(R.string.label_distance), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = stringResource(R.string.distance_walked, distanceMeters / 1000),
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            // Kept for testing; will be replaced by the map
             Text(stringResource(R.string.gps_points_recorded, routePoints.size))
         }
 
