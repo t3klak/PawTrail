@@ -126,41 +126,6 @@ fun SaveWalkScreen(
             onToggleMood = { dogId, mood -> viewModel.toggleMood(dogId, mood) }
         )
 
-        // One mood card per chosen dog: "How was Rex's walk?"
-        dogs.filter { it.dogId in dogMoods }.forEach { dog ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.mood_question_for_dog, dog.name),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    // Changed in prompt 10: labels wrap onto several lines; tap any that fit
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        moodOptions.forEach { (value, label) ->
-                            val selected = value in dogMoods[dog.dogId].orEmpty()
-                            FilterChip(
-                                selected = selected,
-                                onClick = { viewModel.toggleMood(dog.dogId, value) },
-                                label = { Text(stringResource(label)) },
-                                // A tick on chosen labels, so it's clear more than one can be picked
-                                leadingIcon = if (selected) {
-                                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                                } else null
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
         // Optional notes, max 200 characters
         OutlinedTextField(
