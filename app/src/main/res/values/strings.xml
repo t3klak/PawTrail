@@ -126,4 +126,18 @@
     <string name="steps_count">%1$,d</string>
     <string name="steps_no_sensor">This device has no step counter</string>
     <string name="steps_no_permission">Allow physical activity access to count steps</string>
+    <!-- Weather (prompt 14) -->
+    <string name="weather_temperature">%1$.0f°C</string>
+    <string name="weather_loading">Loading weather…</string>
+    <string name="weather_unavailable">Weather unavailable – tap to retry</string>
+    <string name="weather_source">Open-Meteo.com</string>
+    <string name="weather_clear">Clear sky</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_unknown">Unknown weather</string>
 </resources>

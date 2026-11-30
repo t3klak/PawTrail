@@ -1,6 +1,5 @@
 // Reference: GenAI see prompt 2 in report
 package com.example.pawtrail.ui
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -28,13 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -45,10 +38,15 @@ import com.example.pawtrail.R
 import com.example.pawtrail.data.Dog
 import com.example.pawtrail.data.Walk
 import com.example.pawtrail.model.HomeViewModel
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.example.pawtrail.location.hasLocationPermission
+import com.google.android.gms.location.LocationServices
 
 // Changed in prompt 2: Main HomeScreen updated to observe Room state via HomeViewModel, handle accessibility, strings, snackbars, and top bar removal
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,6 +65,15 @@ fun HomeScreen(
     val dogsPerWalk = walkDogs
         .groupBy { it.walkId }
         .mapValues { (_, links) -> links.mapNotNull { dogNames[it.dogId] } }
+    // Prompt 14: weather for the hero card
+    val context = LocalContext.current
+    val weather by viewModel.weather.collectAsStateWithLifecycle()
+    val weatherFailed by viewModel.weatherFailed.collectAsStateWithLifecycle()
+    val refreshWeather = {
+        findWeatherLocation(context) { lat, lng -> viewModel.loadWeather(lat, lng) }
+    }
+    // Load it each time the home screen opens
+    LaunchedEffect(Unit) { refreshWeather() }
 
     Scaffold(
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)
@@ -93,7 +100,8 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item {
-                WeatherCardPlaceholder()
+                // Changed in prompt 14: real weather card
+                WeatherCard(weather = weather, failed = weatherFailed, onRefresh = refreshWeather)
             }
 
             item {
@@ -155,18 +163,6 @@ fun HomeScreen(
     }
 }
 
-@Composable
-fun WeatherCardPlaceholder() {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(96.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        shape = RoundedCornerShape(20.dp)
-    ) {}
-}
 
 // Blank space for the weekly chart from the original design.
 @Composable
@@ -294,3 +290,20 @@ fun formatWalkDate(millis: Long): String {
 fun joinDogNames(names: List<String>): String =
     if (names.size <= 1) names.joinToString()
     else names.dropLast(1).joinToString(", ") + " & " + names.last()
+
+// Prompt 14: where to get the weather for: the phone's last known location (Location lab),
+// or Dublin if location isn't allowed or isn't known yet (e.g. a fresh emulator).
+@SuppressLint("MissingPermission") // permission is checked first
+private fun findWeatherLocation(context: Context, onFound: (Double, Double) -> Unit) {
+    val dublinLat = 53.3498
+    val dublinLng = -6.2603
+    if (!context.hasLocationPermission()) {
+        onFound(dublinLat, dublinLng)
+        return
+    }
+    LocationServices.getFusedLocationProviderClient(context).lastLocation
+        .addOnSuccessListener { loc ->
+            if (loc != null) onFound(loc.latitude, loc.longitude) else onFound(dublinLat, dublinLng)
+        }
+        .addOnFailureListener { onFound(dublinLat, dublinLng) }
+}

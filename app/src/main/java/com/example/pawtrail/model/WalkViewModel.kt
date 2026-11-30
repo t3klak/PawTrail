@@ -1,7 +1,8 @@
 // Reference: GenAI see prompt 8 and prompt 9 in report
 // Reference: GenAI see prompt 10 in report
 package com.example.pawtrail.model
-
+import com.example.pawtrail.network.WeatherApi
+import com.example.pawtrail.network.toStoredText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -19,12 +20,14 @@ import com.example.pawtrail.data.WalkDog
 import kotlinx.coroutines.flow.Flow
 
 // The walk that has just finished on Live Walk, waiting to be saved.
+// The walk that has just finished on Live Walk, waiting to be saved.
 data class FinishedWalk(
     val startTime: Long,        // when the walk started, in milliseconds
     val durationSeconds: Long,
     val distanceMeters: Double,
     val route: String,          // the GPS points as text: "lat,lng;lat,lng;..."
-    val steps: Int              // Prompt 12: steps counted on the walk
+    val steps: Int,             // Prompt 12: steps counted on the walk
+    val weather: String = ""    // Prompt 14: weather where the walk ended, as "temperature,code"
 )
 
 // Based on NoteViewModel from the Week 8 lab.
@@ -59,6 +62,21 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
             steps = steps
         )
         _dogMoods.value = emptyMap() // start with no dogs chosen
+        // Prompt 14: look up the weather at the walk's last GPS point, and keep it with the walk.
+        // Runs in the background; the Save Walk screen shows it as soon as it arrives.
+        val lastPoint = route.substringAfterLast(";").split(",")
+        val lat = lastPoint.getOrNull(0)?.toDoubleOrNull()
+        val lng = lastPoint.getOrNull(1)?.toDoubleOrNull()
+        if (lat != null && lng != null) {
+            viewModelScope.launch {
+                try {
+                    val current = WeatherApi.service.getCurrentWeather(lat, lng).current
+                    _finishedWalk.value = _finishedWalk.value?.copy(weather = current.toStoredText())
+                } catch (e: Exception) {
+                    e.printStackTrace() // no internet: the walk is saved without weather
+                }
+            }
+        }
     }
 
     // Tap a dog chip → add it (with no moods yet) or remove it if already chosen.
@@ -85,8 +103,9 @@ class WalkViewModel(private val walkDao: WalkDao, dogDao: DogDao) : ViewModel() 
                     date = walk.startTime,
                     durationMinutes = ((walk.durationSeconds + 30) / 60).toInt(), // nearest minute
                     distanceKm = walk.distanceMeters / 1000,
-                    steps = walk.steps, // Prompt 12: from the step counter
+                    steps = walk.steps,     // Prompt 12: from the step counter
                     route = walk.route,
+                    weather = walk.weather, // Prompt 14
                     notes = notes.trim()
                 ),
                 // Prompt 10: store each dog's moods as text, e.g. "Happy,Barky"

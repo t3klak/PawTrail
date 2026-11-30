@@ -1,10 +1,10 @@
 // Reference: GenAI see prompt 8 and prompt 9 in report
 package com.example.pawtrail.ui
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,18 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pawtrail.R
 import com.example.pawtrail.model.WalkViewModel
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
+import com.example.pawtrail.network.parseStoredWeather
 
 // Changed in prompt 10: more mood labels. The stored value stays in English;
 // only the label shown on the chip is translated.
-
-// Save Walk: the input screen shown after Finish on Live Walk.
-// Changed in prompt 9: several dogs can be chosen, and each chosen dog gets its own mood question.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SaveWalkScreen(
@@ -90,6 +81,7 @@ fun SaveWalkScreen(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+
         ) {
             Row(
                 modifier = Modifier
@@ -117,6 +109,8 @@ fun SaveWalkScreen(
                 }
             }
         }
+        // Prompt 14: weather on this walk (appears once Open-Meteo has answered)
+        parseStoredWeather(walk.weather)?.let { WeatherSummary(it) }
 
         // Changed in prompt 11: dog chips and mood cards moved into the shared DogMoodPicker
         DogMoodPicker(

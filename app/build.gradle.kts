@@ -74,6 +74,9 @@ dependencies {
     // Location and maps (from the Week 11 Location lab)
     implementation(libs.play.services.location)
     implementation(libs.maps.compose)
+    // Networking: Retrofit + Gson (from the Week 9 Networking lab)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
 }
 
 secrets {
