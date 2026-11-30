@@ -48,6 +48,10 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.pawtrail.location.hasLocationPermission
 import com.google.android.gms.location.LocationServices
 import androidx.compose.foundation.layout.WindowInsets
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.pawtrail.reminders.hasNotificationPermission
 
 // Changed in prompt 2: Main HomeScreen updated to observe Room state via HomeViewModel, handle accessibility, strings, snackbars, and top bar removal
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,6 +81,15 @@ fun HomeScreen(
     val weeklyMinutes by viewModel.weeklyMinutes.collectAsStateWithLifecycle(initialValue = emptyMap())
     // Load it each time the home screen opens
     LaunchedEffect(Unit) { refreshWeather() }
+    // Prompt 20: ask once for permission to show walk reminders (Android 13+)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* nothing to do: the reminder checks the permission itself when it runs */ }
+    LaunchedEffect(Unit) {
+        if (!context.hasNotificationPermission()) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Scaffold(
         // Changed in prompt 2: Removed internal TopAppBar since top bar is provided by app frame (PawTrailApp)

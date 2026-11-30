@@ -177,4 +177,10 @@
     <string name="goal_last_30">Last 30 days: goal met on %1$d of 30 days</string>
     <string name="walk_history">Walk history</string>
     <string name="no_walks_for_dog">%1$s has no walks yet.</string>
+    <!-- Walk reminders (prompt 20) -->
+    <string name="reminder_channel_name">Walk reminders</string>
+    <string name="reminder_channel_description">Reminds you when a dog hasn\'t reached its daily walking goal</string>
+    <string name="reminder_title">Time for a walk?</string>
+    <string name="reminder_text">%1$s has only walked %2$d of %3$d minutes today.</string>
+    <string name="reminder_text_none">%1$s hasn\'t been walked today (goal: %2$d minutes).</string>
 </resources>

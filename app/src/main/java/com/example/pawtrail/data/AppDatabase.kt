@@ -4,6 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import android.content.Context
+import androidx.room.Room
 
 // Based on AppDatabase.kt from the Week 8 lab.
 // Registers the tables and provides their DAOs.
@@ -15,6 +17,26 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun dogDao(): DogDao
     abstract fun walkDao(): WalkDao
     abstract fun trailDao(): TrailDao // Prompt 17
+
+    // Prompt 20: one database for the whole app. MainActivity and the background reminder
+    // both call getDatabase(), so they share the same instance instead of opening two.
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun getDatabase(context: Context): AppDatabase =
+            INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "pawtrail_database"
+                )
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4) // prompts 16 + 17
+                    .fallbackToDestructiveMigration(dropAllTables = true) // prompt 9
+                    .build()
+                    .also { INSTANCE = it }
+            }
+    }
 }
 
 // Prompt 16: upgrades an existing version 2 database to version 3 without losing any data.

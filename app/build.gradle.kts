@@ -77,6 +77,8 @@ dependencies {
     // Networking: Retrofit + Gson (from the Week 9 Networking lab)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    // Background work: daily walk reminder (WorkManager) prompt 20
+    implementation(libs.androidx.work.runtime)
 }
 
 secrets {
