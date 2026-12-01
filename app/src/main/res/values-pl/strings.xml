@@ -158,4 +158,9 @@
     <string name="reminder_title">Czas na spacer?</string>
     <string name="reminder_text">%1$s: dziś tylko %2$d z %3$d minut spaceru.</string>
     <string name="reminder_text_none">%1$s: dziś jeszcze bez spaceru (cel: %2$d minut).</string>
+    <!-- Nagrywanie spaceru w tle (prompt 22) -->
+    <string name="tracking_channel_name">Nagrywanie spaceru</string>
+    <string name="tracking_notification_title">Nagrywanie spaceru</string>
+    <string name="tracking_notification_text">%1$02d:%2$02d · %3$.2f km</string>
+    <string name="continue_walk">Kontynuuj spacer</string>
 </resources>

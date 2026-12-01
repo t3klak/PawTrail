@@ -158,4 +158,9 @@
     <string name="reminder_title">Time for a walk?</string>
     <string name="reminder_text">%1$s has only walked %2$d of %3$d minutes today.</string>
     <string name="reminder_text_none">%1$s hasn\'t been walked today (goal: %2$d minutes).</string>
+    <!-- Walk tracking in the background (prompt 22) -->
+    <string name="tracking_channel_name">Walk recording</string>
+    <string name="tracking_notification_title">Recording your walk</string>
+    <string name="tracking_notification_text">%1$02d:%2$02d · %3$.2f km</string>
+    <string name="continue_walk">Continue walk</string>
 </resources>

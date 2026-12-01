@@ -1,8 +1,10 @@
-// Reference: GenAI see prompts 2, 3, 4, 5, 6 in report
+// Reference: GenAI see prompts 3, 4, 7, 8, 12, 21 in report
 package com.example.pawtrail.ui
+
 import android.annotation.SuppressLint
-import android.location.Location
-import android.os.Looper
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -32,15 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pawtrail.R
 import com.example.pawtrail.location.LOCATION_PERMISSIONS
 import com.example.pawtrail.location.hasLocationPermission
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
+import com.example.pawtrail.sensors.STEP_PERMISSIONS
+import com.example.pawtrail.sensors.hasStepPermission
+import com.example.pawtrail.tracking.WalkTracker
+import com.example.pawtrail.tracking.WalkTrackingService
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -51,85 +52,37 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
-import kotlinx.coroutines.delay
-import android.content.Context
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
-import androidx.compose.runtime.mutableIntStateOf
-import com.example.pawtrail.sensors.STEP_PERMISSIONS
-import com.example.pawtrail.sensors.hasStepPermission
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.runtime.toMutableStateList
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
-import com.example.pawtrail.sensors.RegisterSensors
 
-// Live Walk: records the walk's route from live GPS updates (Week 11 Location lab, Example 1),
-// shows it on a Google Map with a Polyline (Week 11 Location lab, Example 2),
-// and shows a timer and the distance walked.
+// Live Walk: shows the walk being recorded, on a Google Map with the route as a Polyline
+// (Week 11 Location lab), with the time, steps and distance.
 // Changed in prompt 3: Google Map with the route line, start marker and camera following the walker.
-// Changed in prompt 4: fusedClient.lastLocation gives a first position straight away.
-// Changed in prompt 5: Initialized MapsInitializer and added try-catch protection around CameraUpdateFactory to prevent NullPointerException
-// Changed in prompt 6: Added RouteVisualizerCanvas and view mode selector (Google Map vs Route Canvas) so route and points are drawn on screen
-// Prompt 5 and 6 changes are no longer needed and have been removed from the code.
+// Changed in prompt 8: Finish passes the walk's time, distance and route out to be saved.
+// Changed in prompt 12: steps added.
+// the recording (GPS, steps, timer) moved into WalkTrackingService, a foreground
+// service, so it keeps going with the screen off. This screen now only starts/stops it and shows WalkTracker.
 
-@SuppressLint("MissingPermission") // we always check permission before requesting updates
+@SuppressLint("MissingPermission") // the map's blue dot is only turned on when permission is granted
 @Composable
-// Changed in prompt 8: Finish now passes the walk's time, distance and route out to be saved.
-// Changed in prompt 12: Finish also passes out the steps.
 fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double, route: String, steps: Int) -> Unit) {
     val context = LocalContext.current
 
-    // The client that talks to GPS / Wi-Fi / cell towers for us (created once). From the lab.
-    val fusedClient = remember { LocationServices.getFusedLocationProviderClient(context) }
-
-    // Has the user allowed location?
+    // Has the user allowed location / physical activity?
     var hasPermission by remember { mutableStateOf(context.hasLocationPermission()) }
-
-    // Changed in prompt 21: rememberSaveable so the walk survives rotating the phone
-    // Every GPS point recorded during this walk: this is the route.
-    val routePoints = rememberSaveable(saver = RouteSaver) { mutableStateListOf<LatLng>() }
-
-    // Total distance walked so far, in metres.
-    var distanceMeters by rememberSaveable { mutableDoubleStateOf(0.0) }
-
-    // Seconds since the walk started.
-    var elapsedSeconds by rememberSaveable { mutableLongStateOf(0L) }
-
-    // Prompt 12: step counting (Week 10 Sensors lab)
     var hasStepPermission by remember { mutableStateOf(context.hasStepPermission()) }
-    var steps by rememberSaveable { mutableIntStateOf(0) }
-    // The phone's total step count when this walk started (the sensor counts since the phone was switched on)
-    var stepBaseline by rememberSaveable { mutableStateOf<Float?>(null) }
 
-    val sensorManager = remember(context) { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
-    val stepSensor = remember(sensorManager) { sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) } // null if the phone has none
-
-    // Runs each time the step count changes: steps on this walk = latest total − total at the start
-    val stepListener = remember {
-        object : SensorEventListener {
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
-            override fun onSensorChanged(event: SensorEvent) {
-                val total = event.values[0]
-                val baseline = stepBaseline ?: total.also { stepBaseline = it }
-                steps = (total - baseline).toInt()
-            }
-        }
+    // Does this phone have a step counter? (only used to explain a "–")
+    val stepSensorAvailable = remember {
+        (context.getSystemService(Context.SENSOR_SERVICE) as SensorManager)
+            .getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
     }
 
-    // Listen only when we have permission (empty list = listen to nothing)
-    val stepSensors = remember(hasStepPermission, stepSensor) {
-        if (hasStepPermission) listOf(stepSensor) else emptyList()
-    }
-    RegisterSensors(sensorManager, stepSensors, stepListener)
+    // They don't live in this screen, so they keep going in the background and survive rotation.
+    val routePoints by WalkTracker.routePoints.collectAsStateWithLifecycle()
+    val distanceMeters by WalkTracker.distanceMeters.collectAsStateWithLifecycle()
+    val elapsedSeconds by WalkTracker.elapsedSeconds.collectAsStateWithLifecycle()
+    val steps by WalkTracker.steps.collectAsStateWithLifecycle()
 
-    // Shows Android's permission popups and receives the answers. From the lab.
-    // Changed in prompt 12: asks for location and physical activity together, then checks each one.
+    // Asks for location and physical activity together, then checks each one (prompt 12).
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
@@ -144,58 +97,9 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
         }
     }
 
-    // How often we want updates: every 5 seconds, high accuracy. From the lab.
-    val locationRequest = remember {
-        LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5_000L)
-            .setMinUpdateIntervalMillis(2_000L)
-            .build()
-    }
-
-    // Runs each time a new location arrives: add it to the route and add up the distance.
-    // Changed from the lab: we keep every point, and measure the gap to the previous one.
-    val locationCallback = remember {
-        object : LocationCallback() {
-            override fun onLocationResult(result: LocationResult) {
-                val loc = result.lastLocation ?: return
-                val newPoint = LatLng(loc.latitude, loc.longitude)
-
-                // Distance from the previous point, using Location.distanceBetween (Lab 11, Example 2).
-                routePoints.lastOrNull()?.let { previous ->
-                    val gap = FloatArray(1)
-                    Location.distanceBetween(
-                        previous.latitude, previous.longitude,
-                        newPoint.latitude, newPoint.longitude,
-                        gap
-                    )
-                    // Ignore tiny jumps (under 3 m): GPS "wobbles" a bit even when standing still.
-                    if (gap[0] >= 3f) distanceMeters += gap[0]
-                }
-
-                routePoints.add(newPoint)
-            }
-        }
-    }
-
-    // Listen only while the screen is visible (Compose version of onStart/onStop). From the lab.
-    LifecycleStartEffect(hasPermission) {
-        if (hasPermission) {
-            // Changed in prompt 4: Fetch immediate initial location on permission grant
-            fusedClient.lastLocation.addOnSuccessListener { loc ->
-                if (loc != null && routePoints.isEmpty()) {
-                    routePoints.add(LatLng(loc.latitude, loc.longitude))
-                }
-            }
-            fusedClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
-        }
-        onStopOrDispose { fusedClient.removeLocationUpdates(locationCallback) }
-    }
-
-    // Timer: add one second, every second, while this screen is open.
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1_000)
-            elapsedSeconds++
-        }
+    // If a walk is already running (the user came back to it), the service ignores this.
+    LaunchedEffect(hasPermission) {
+        if (hasPermission) WalkTrackingService.start(context)
     }
 
     // Where the map camera is looking. Starts in Dublin until the first GPS point arrives.
@@ -210,11 +114,9 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
     LaunchedEffect(routePoints.size) {
         routePoints.lastOrNull()?.let { latestPoint ->
             try {
-                cameraPositionState.animate(
-                    CameraUpdateFactory.newLatLngZoom(latestPoint, 17f)
-                )
+                cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(latestPoint, 17f))
             } catch (_: Exception) {
-                // Ignore if Google Maps SDK has not initialized CameraUpdateFactory yet
+                // the map isn't ready yet
             }
         }
     }
@@ -227,18 +129,15 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
     ) {
         if (!hasPermission) {
             Text(stringResource(R.string.location_permission_needed))
-            Button(onClick = { permissionLauncher.launch(LOCATION_PERMISSIONS) }) {
+            Button(onClick = { permissionLauncher.launch(LOCATION_PERMISSIONS + STEP_PERMISSIONS) }) {
                 Text(stringResource(R.string.allow_location))
             }
         } else {
-            // Live Walk Stats Card Header
-            // Changed in prompt 12: added Steps in the middle; numbers one size smaller so three fit
+            // Time, steps and distance
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
             ) {
                 Row(
                     modifier = Modifier
@@ -254,7 +153,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                     )
                     LiveStat(
                         label = stringResource(R.string.label_steps),
-                        value = if (stepSensor != null && hasStepPermission) stringResource(R.string.steps_count, steps) else "–",
+                        value = if (stepSensorAvailable && hasStepPermission) stringResource(R.string.steps_count, steps) else "–",
                         alignment = Alignment.CenterHorizontally
                     )
                     LiveStat(
@@ -265,9 +164,9 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                 }
             }
 
-            // Prompt 12: explain why steps show "–"
+            // Why steps show "–"
             when {
-                stepSensor == null -> Text(
+                !stepSensorAvailable -> Text(
                     stringResource(R.string.steps_no_sensor),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -286,7 +185,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Map area showing the walk's route
+            // Map with the route walked so far
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -294,27 +193,15 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Google Map showing the walk's route (adapted from Lab 11, Example 2):
-                    // the blue dot is the user's position, the orange line is the route walked so far.
                     GoogleMap(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
                         properties = MapProperties(isMyLocationEnabled = hasPermission),
-                        uiSettings = MapUiSettings(
-                            zoomControlsEnabled = true,
-                            myLocationButtonEnabled = true
-                        )
+                        uiSettings = MapUiSettings(zoomControlsEnabled = true, myLocationButtonEnabled = true)
                     ) {
-                        // Draw Polyline connecting all route points
                         if (routePoints.size >= 2) {
-                            Polyline(
-                                points = routePoints.toList(),
-                                color = MaterialTheme.colorScheme.primary,
-                                width = 14f
-                            )
+                            Polyline(points = routePoints, color = MaterialTheme.colorScheme.primary, width = 14f)
                         }
-
-                        // Mark start point
                         routePoints.firstOrNull()?.let { startPoint ->
                             Marker(
                                 state = remember(startPoint) { MarkerState(position = startPoint) },
@@ -329,9 +216,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
                             modifier = Modifier
                                 .align(Alignment.Center)
                                 .padding(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer
-                            )
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                         ) {
                             Text(
                                 text = stringResource(R.string.waiting_for_gps),
@@ -348,9 +233,13 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
 
         Button(
             onClick = {
-                // Turn the GPS points into text ("lat,lng;lat,lng;...") so they can be stored.
+                // Take the walk's values, stop the service, then hand the walk on to be saved.
                 val routeText = routePoints.joinToString(";") { "${it.latitude},${it.longitude}" }
-                onFinishWalk(elapsedSeconds, distanceMeters, routeText, steps)
+                val seconds = elapsedSeconds
+                val meters = distanceMeters
+                val walkSteps = steps
+                WalkTrackingService.stop(context)
+                onFinishWalk(seconds, meters, routeText, walkSteps)
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -359,7 +248,7 @@ fun LiveWalkScreen(onFinishWalk: (durationSeconds: Long, distanceMeters: Double,
     }
 }
 
-// Prompt 12: one stat in a stats card (a small label with a big number under it).
+// One stat in a stats card (a small label with a big number under it). Prompt 12.
 @Composable
 fun LiveStat(label: String, value: String, alignment: Alignment.Horizontal) {
     Column(horizontalAlignment = alignment) {
@@ -376,11 +265,3 @@ fun LiveStat(label: String, value: String, alignment: Alignment.Horizontal) {
         )
     }
 }
-
-// Prompt 21: tells rememberSaveable how to keep the route through a rotation.
-// It's stored as the same "lat,lng;lat,lng" text the database uses, and read back with parseRoute.
-private val RouteSaver = Saver<SnapshotStateList<LatLng>, String>(
-    save = { points -> points.joinToString(";") { "${it.latitude},${it.longitude}" } },
-    restore = { text -> parseRoute(text).toMutableStateList() }
-)
-

@@ -52,6 +52,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.pawtrail.reminders.hasNotificationPermission
+import com.example.pawtrail.tracking.WalkTracker
 
 // Changed in prompt 2: Main HomeScreen updated to observe Room state via HomeViewModel, handle accessibility, strings, snackbars, and top bar removal
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +80,9 @@ fun HomeScreen(
     }
     // Prompt 16: this week's minutes per dog for the chart
     val weeklyMinutes by viewModel.weeklyMinutes.collectAsStateWithLifecycle(initialValue = emptyMap())
+
+    //is walk being recorded in the background?
+    val walkInProgress by WalkTracker.isTracking.collectAsStateWithLifecycle()
     // Load it each time the home screen opens
     LaunchedEffect(Unit) { refreshWeather() }
     // Prompt 20: ask once for permission to show walk reminders (Android 13+)
@@ -105,7 +109,8 @@ fun HomeScreen(
                         contentDescription = stringResource(id = R.string.cd_start_walk_icon)
                     )
                 },
-                text = { Text(text = stringResource(id = R.string.start_walk)) },
+                // "Continue walk" while one is being recorded
+                text = { Text(text = stringResource(id = if (walkInProgress) R.string.continue_walk else R.string.start_walk)) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
