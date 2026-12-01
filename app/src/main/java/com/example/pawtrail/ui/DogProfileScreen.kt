@@ -157,6 +157,9 @@ private fun GoalProgress(label: String, daysMet: Int, totalDays: Int, color: Col
         LinearProgressIndicator(
             progress = { daysMet / totalDays.toFloat() },
             color = color,
+            // Fix: a faint version of the dog's colour for the empty part, so 0 days looks empty
+            trackColor = color.copy(alpha = 0.2f),
+            drawStopIndicator = {}, // no dot at the end of the bar
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
