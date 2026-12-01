@@ -1,10 +1,8 @@
 # 🐾 PawTrail – Dog Walk Tracker
 
-PawTrail is an Android app for dog owners who want to know whether their dogs are getting enough exercise. It records each walk's **GPS route, time, distance, steps and weather**, links the walk to one or more dogs, and tracks every dog against its own daily walking goal.
+PawTrail is an Android app for dog owners that allows them to monitor their dog's fitness levels alongside their own, and make sure their pets are getting enough exercise.  It records each walk's **GPS route, time, distance, steps and weather**, links the walk to one or more dogs, and tracks every dog against its own daily walking goal.
 
 Built in **Kotlin** with **Jetpack Compose** and a local **Room** database, so the whole walk history works offline.
-
-> Coursework project for Mobile Software Development (TU Dublin, TU857/3), CA 2026.
 
 ---
 
@@ -65,13 +63,6 @@ Built in **Kotlin** with **Jetpack Compose** and a local **Room** database, so t
 | **Dog Profile** | One dog's totals, goal progress and walk history |
 
 ---
-
-## Database
-
-```
-dogs ──1───N── walk_dogs ──N───1── walks          trails
-                (mood labels)                     (saved copy of a walk's route)
-```
 
 | Table | Holds |
 | --- | --- |
