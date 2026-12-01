@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/screenshots/logo.png" width="120" alt="PawTrail logo: a white paw on an orange circle">
-</p>
-
 # 🐾 PawTrail – Dog Walk Tracker
 
 PawTrail is an Android app for dog owners who want to know whether their dogs are getting enough exercise. It records each walk's **GPS route, time, distance, steps and weather**, links the walk to one or more dogs, and tracks every dog against its own daily walking goal.
@@ -21,10 +17,6 @@ Built in **Kotlin** with **Jetpack Compose** and a local **Room** database, so t
 | Trails | My Dogs | Dog Profile | Polish |
 | :---: | :---: | :---: | :---: |
 | ![Trails](docs/screenshots/trails.png) | ![My Dogs](docs/screenshots/my_dogs.png) | ![Dog Profile](docs/screenshots/dog_profile.png) | ![Polish](docs/screenshots/polish.png) |
-
-| Add Dog | Edit Dog |
-| :---: | :---: |
-| ![Add Dog: Save stays disabled until the dog has a name](docs/screenshots/add_dog.png) | ![Edit Dog with the chart colour picker](docs/screenshots/edit_dog.png) |
 
 ---
 
@@ -130,7 +122,6 @@ app/src/main/java/com/example/pawtrail/
 
 ## Known limitations
 
-- GPS tracking pauses when the app is in the background (a foreground service would be needed).
 - Walks of a deleted dog are kept and show as "Unknown Dog" if no other dog was on them.
 - The reminder runs at *about* 18:00, as Android batches background work.
 - The step counter needs a real device.
